@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verby — Background voice agent for macOS</title>
+  <meta name="description" content="Verby reads anything aloud and types anything you say. One gesture, two superpowers — a background voice agent for macOS." />
+  <link rel="icon" type="image/png" href="assets/logo-mark.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Aurora backdrop -->
+  <div class="aurora aurora-a"></div>
+  <div class="aurora aurora-b"></div>
+  <div class="aurora aurora-c"></div>
+
+  <!-- Sky wash — clouds bleeding down into the glass, like the app's home hub -->
+  <div class="skywash" aria-hidden="true"></div>
+
+  <!-- ── Nav ─────────────────────────────────────────────── -->
+  <header class="nav-wrap">
+    <nav class="nav glass">
+      <a class="nav-logo" href="#top">
+        <img src="assets/logo-lockup-charcoal.png" alt="Verby" />
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </div>
+      <a class="btn btn-primary btn-sm" href="#download">Download</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ── Hero ────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Background voice agent for macOS
+        </div>
+        <h1>Your Mac,<br /><em>spoken.</em></h1>
+        <p class="lede">
+          Verby reads anything aloud and types anything you say.
+          Select text and double-press a key to hear it in a natural
+          streamed voice — or double-press with nothing selected, speak,
+          and watch clean prose land right where your cursor is.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-light" href="#download">
+            <svg width="15" height="18" viewBox="0 0 15 18" fill="currentColor" aria-hidden="true"><path d="M12.53 9.6c-.02-2.08 1.7-3.08 1.77-3.13-.96-1.41-2.47-1.6-3-1.62-1.28-.13-2.5.75-3.14.75-.64 0-1.65-.73-2.7-.71-1.4.02-2.68.81-3.4 2.05-1.45 2.5-.37 6.2 1.04 8.24.69 1 1.51 2.11 2.59 2.07 1.04-.04 1.43-.67 2.68-.67s1.61.67 2.7.65c1.12-.02 1.83-1.01 2.51-2.01.79-1.15 1.11-2.27 1.13-2.33-.03-.01-2.16-.83-2.18-3.29ZM10.46 3.5c.57-.7.96-1.66.85-2.62-.83.03-1.83.55-2.42 1.24-.53.62-1 1.6-.87 2.55.92.07 1.86-.47 2.44-1.17Z"/></svg>
+            Download for&nbsp;macOS
+          </a>
+          <span class="cta-note">Apple&nbsp;Silicon&nbsp;·&nbsp;free while in beta</span>
+        </div>
+        <p class="gesture-hint">
+          The whole product is one gesture: <kbd>fn</kbd><kbd>fn</kbd>
+        </p>
+      </div>
+
+      <!-- The pill — Verby's entire UI -->
+      <div class="hero-visual reveal">
+        <div class="pill-stage glass">
+          <div class="fake-selection">
+            <p><mark>The pill appears near the top of your screen, speech starts
+            streaming instantly, and everything else stays out of your
+            way.</mark> No dock icon, no window, no context switch — just your
+            voice, or a voice reading to you.</p>
+          </div>
+          <div class="pill">
+            <button class="pill-btn" aria-label="stop">✕</button>
+            <div class="wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <button class="pill-btn pill-btn-ok" aria-label="done">✓</button>
+          </div>
+          <p class="stage-caption">This is the entire interface.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Two superpowers ─────────────────────────────────── -->
+    <section class="features" id="features">
+      <p class="kicker reveal">One gesture, two superpowers</p>
+      <h2 class="reveal">Press twice. That's the manual.</h2>
+
+      <div class="feature-duo">
+        <article class="card glass reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+          </div>
+          <h3>Read aloud</h3>
+          <p class="card-sub">Text selected? It gets read to you.</p>
+          <p>
+            Select anything — Safari, Notes, Slack, PDFs — and double-press.
+            Verby copies it for you and reads it in a natural, streamed
+            ElevenLabs voice. A smart pass decides whether to read verbatim
+            or summarize reference-style content first, so a wall of docs
+            becomes a briefing.
+          </p>
+          <ul class="card-list">
+            <li>Streaming starts in about a second</li>
+            <li>Smart pass: verbatim or summarized, automatically</li>
+            <li><kbd>esc</kbd> or press again to stop</li>
+          </ul>
+        </article>
+
+        <article class="card glass reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/></svg>
+          </div>
+          <h3>Dictate</h3>
+          <p class="card-sub">Nothing selected? Verby listens.</p>
+          <p>
+            Double-press with nothing selected and speak. A live transcript
+            streams into the pill as you talk — powered by ElevenLabs Scribe
+            realtime. Press once when you're done and the transcript is
+            cleaned up and pasted exactly where your cursor is.
+          </p>
+          <ul class="card-list">
+            <li>Live partial transcript while you speak</li>
+            <li>Filler words and false starts cleaned away</li>
+            <li>Pastes into any app, any text field</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── How it works ────────────────────────────────────── -->
+    <section class="how" id="how">
+      <p class="kicker reveal">How it works</p>
+      <h2 class="reveal">Invisible until you call it.</h2>
+      <div class="steps">
+        <div class="step glass reveal">
+          <span class="step-num">1</span>
+          <h4>Double-press the trigger</h4>
+          <p>The <kbd>fn</kbd> key by default — or Right-⌥, Right-⌘, whatever
+          suits your hands. Works from any app.</p>
+        </div>
+        <div class="step glass reveal">
+          <span class="step-num">2</span>
+          <h4>Verby reads the moment</h4>
+          <p>Text selected means read aloud. Nothing selected means dictation.
+          One gesture, the right superpower.</p>
+        </div>
+        <div class="step glass reveal">
+          <span class="step-num">3</span>
+          <h4>The pill does the rest</h4>
+          <p>A small floating pill shows the waveform and two buttons.
+          When it's done, it disappears. So does Verby.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Quiet details ───────────────────────────────────── -->
+    <section class="details" id="privacy">
+      <p class="kicker reveal">The quiet details</p>
+      <h2 class="reveal">Built to be forgotten.</h2>
+      <div class="detail-grid">
+        <div class="mini glass reveal">
+          <h5>No dock icon</h5>
+          <p>Verby lives in the menu bar. The only UI is the pill and an
+          optional hub window with your stats, dictation history and settings.</p>
+        </div>
+        <div class="mini glass reveal">
+          <h5>Keys stay in the Keychain</h5>
+          <p>API keys are encrypted with macOS-Keychain-backed storage on first
+          launch. Plaintext is never written to disk or logs.</p>
+        </div>
+        <div class="mini glass reveal">
+          <h5>Best-in-class voices</h5>
+          <p>Reads stream from ElevenLabs; dictation runs on Scribe realtime
+          over a streaming WebSocket. It feels instant because it is.</p>
+        </div>
+        <div class="mini glass reveal">
+          <h5>An optional hub</h5>
+          <p>Frosted-glass home for streaks, words spoken and read, voice
+          picking and history — there when you want it, hidden when you don't.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Download ────────────────────────────────────────── -->
+    <section class="download" id="download">
+      <div class="download-card reveal">
+        <img class="download-logo" src="assets/logo-lockup-white.png" alt="Verby" />
+        <h2>Give your Mac a voice.</h2>
+        <p>Free while in beta · Apple Silicon · macOS 13+</p>
+        <a class="btn btn-light" href="#">
+          <svg width="15" height="18" viewBox="0 0 15 18" fill="currentColor" aria-hidden="true"><path d="M12.53 9.6c-.02-2.08 1.7-3.08 1.77-3.13-.96-1.41-2.47-1.6-3-1.62-1.28-.13-2.5.75-3.14.75-.64 0-1.65-.73-2.7-.71-1.4.02-2.68.81-3.4 2.05-1.45 2.5-.37 6.2 1.04 8.24.69 1 1.51 2.11 2.59 2.07 1.04-.04 1.43-.67 2.68-.67s1.61.67 2.7.65c1.12-.02 1.83-1.01 2.51-2.01.79-1.15 1.11-2.27 1.13-2.33-.03-.01-2.16-.83-2.18-3.29ZM10.46 3.5c.57-.7.96-1.66.85-2.62-.83.03-1.83.55-2.42 1.24-.53.62-1 1.6-.87 2.55.92.07 1.86-.47 2.44-1.17Z"/></svg>
+          Download Verby
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <img src="assets/logo-mark.png" alt="" width="22" height="19" />
+    <span>© 2026 Verby. Made for macOS.</span>
+  </footer>
+
+  <script>
+    // Scroll reveal — also catches elements skipped past by fast scrolling,
+    // which an IntersectionObserver alone would leave permanently hidden.
+    const pending = new Set(document.querySelectorAll('.reveal'));
+    let ticking = false;
+    function revealVisible() {
+      ticking = false;
+      const limit = innerHeight * 0.92;
+      for (const el of pending) {
+        if (el.getBoundingClientRect().top < limit) {
+          el.classList.add('in');
+          pending.delete(el);
+        }
+      }
+      if (!pending.size) removeEventListener('scroll', onScroll);
+    }
+    function onScroll() {
+      if (!ticking) { ticking = true; requestAnimationFrame(revealVisible); }
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    revealVisible();
+  </script>
+</body>
+</html>
