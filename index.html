@@ -225,6 +225,11 @@
       if (!ticking) { ticking = true; requestAnimationFrame(revealVisible); }
     }
     addEventListener('scroll', onScroll, { passive: true });
+    // Re-check on resize/visibility/load too — if the page loads in a
+    // background tab, innerHeight can be 0 and the first pass reveals nothing.
+    addEventListener('resize', onScroll);
+    addEventListener('visibilitychange', onScroll);
+    addEventListener('load', onScroll);
     revealVisible();
   </script>
 </body>
