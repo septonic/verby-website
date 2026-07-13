@@ -106,18 +106,77 @@ body {
 }
 
 /* ── Sky wash — clouds washing down from the top edge and dissolving
-   into the glass, same trick as the app's home hub. ── */
+   into the glass, same trick as the app's home hub. The sky itself
+   drifts very slowly and soft cloud puffs cross it — all ambient,
+   transform-only motion, same rules as the aurora. ── */
 .skywash {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 780px;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(64% 58% at 50% 34%, rgba(35, 74, 136, 0.46), transparent 74%),
-    url('assets/sky.jpg') center 36% / cover no-repeat;
   -webkit-mask-image: linear-gradient(to bottom, black 46%, transparent 96%);
   mask-image: linear-gradient(to bottom, black 46%, transparent 96%);
+}
+/* The photo, oversized so the drift never exposes an edge. */
+.sky-img {
+  position: absolute;
+  top: -7%; bottom: -7%; left: -9%; right: -9%;
+  background: url('assets/sky.jpg') center 36% / cover no-repeat;
+  will-change: transform;
+  animation: sky-drift 75s ease-in-out infinite alternate;
+}
+@keyframes sky-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1.02); }
+  50%  { transform: translate3d(-2.4%, 1.2%, 0) scale(1.07); }
+  100% { transform: translate3d(1.8%, 2.2%, 0) scale(1.04); }
+}
+/* Scrim sits above the moving layers so the hero type always has depth. */
+.skywash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(64% 58% at 50% 34%, rgba(35, 74, 136, 0.46), transparent 74%);
+}
+/* Soft cloud puffs — big blurred blobs sliding across at their own pace.
+   Fixed px sizes + transform-only keyframes: the blur rasterizes once. */
+.cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(34px);
+  background: radial-gradient(ellipse at 45% 45%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 68%);
+  will-change: transform;
+}
+.cloud-a {
+  width: 460px; height: 150px;
+  top: 96px; left: -6%;
+  opacity: 0.75;
+  animation: cloud-a 90s ease-in-out infinite alternate;
+}
+.cloud-b {
+  width: 340px; height: 110px;
+  top: 250px; right: -4%;
+  opacity: 0.6;
+  animation: cloud-b 70s ease-in-out infinite alternate;
+}
+.cloud-c {
+  width: 560px; height: 190px;
+  top: 400px; left: 22%;
+  opacity: 0.5;
+  animation: cloud-c 110s ease-in-out infinite alternate;
+}
+@keyframes cloud-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(42vw, 14px, 0) scale(1.16); }
+}
+@keyframes cloud-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-36vw, -10px, 0) scale(0.9); }
+}
+@keyframes cloud-c {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(24vw, -18px, 0) scale(1.1); }
 }
 
 /* ── Shared glass panel ──────────────────────────────────── */
@@ -482,7 +541,7 @@ section { padding: 90px 0 30px; }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora, .pill, .wave span { animation: none !important; }
+  .aurora, .pill, .wave span, .sky-img, .cloud { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
