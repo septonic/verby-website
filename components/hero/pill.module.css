@@ -3,9 +3,11 @@
    the same object users get on their desktop. */
 
 .stage {
-  width: 120px;
   height: 30px;
+  display: flex;
+  justify-content: center;
   transform-origin: center;
+  /* no fixed width: the pill must breathe 120 → 143px without clipping */
 }
 
 .pill {
@@ -27,6 +29,13 @@
     border-radius 0.28s cubic-bezier(0.32, 0.72, 0.28, 1);
 }
 
+/* Recording (STT): the capsule widens to make room for the ✓ on the right —
+   +23px = 18px button + 5px gap, exactly the app's reveal. The tick itself
+   just toggles display; the width transition above IS the entrance. */
+.pillRecording {
+  width: 143px;
+}
+
 /* The X control — decorative here (it's a demo), but styled exactly. */
 .btnStop {
   flex: none;
@@ -41,6 +50,26 @@
 }
 .btnStop:hover {
   background: #4d4d4d;
+}
+
+/* The ✓ control — the app's "finish dictation" affordance, shown only
+   while the mic is live. Grey like the X (only the stroke is white). */
+.btnTick {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #3d3d3d;
+  transition: background 0.14s ease;
+}
+.btnTick:hover {
+  background: #4d4d4d;
+}
+.pillRecording .btnTick {
+  display: flex;
 }
 
 /* Waveform: a row of dots that stretch into bars with the audio level.

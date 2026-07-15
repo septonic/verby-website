@@ -24,9 +24,13 @@ const DECAY = 0.045;
  */
 export function Pill({
   energyTargetRef,
+  recording = false,
   scale = 1.5,
 }: {
   energyTargetRef?: React.RefObject<number>;
+  /** STT mic-live state: widens the capsule 120→143px, revealing the app's
+      grey ✓ ("finish dictation") on the right — mirror of the X. */
+  recording?: boolean;
   scale?: number;
 }) {
   const waveRef = useRef<HTMLDivElement>(null);
@@ -69,7 +73,9 @@ export function Pill({
       style={{ transform: `scale(${scale})` }}
       aria-hidden="true"
     >
-      <div className={styles.pill}>
+      <div
+        className={`${styles.pill} ${recording ? styles.pillRecording : ""}`}
+      >
         <div className={styles.btnStop}>
           <svg width="8" height="8" viewBox="0 0 8 8">
             <path
@@ -84,6 +90,19 @@ export function Pill({
           {Array.from({ length: BAR_COUNT }, (_, i) => (
             <div key={i} className={styles.bar} />
           ))}
+        </div>
+        {/* ✓ — geometry verbatim from the app (renderer/notch.html). */}
+        <div className={styles.btnTick}>
+          <svg width="9" height="9" viewBox="0 0 12 12">
+            <path
+              d="M2.5 6.3 L5 8.8 L9.5 3.5"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
       </div>
     </div>

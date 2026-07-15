@@ -176,7 +176,7 @@ export function HeroDemo() {
           on a desktop: bottom-center of the screen, just above the Dock
           (app: src/main/notch-window.ts), under whatever you're writing. */}
       <div className="mt-8">
-        <Pill energyTargetRef={energyTargetRef} />
+        <Pill energyTargetRef={energyTargetRef} recording={speaking} />
       </div>
     </div>
   );
