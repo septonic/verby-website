@@ -2,13 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { DownloadButton } from "./DownloadButton";
 
-/* Links that carry a dropdown affordance (chevron) vs plain links. The
-   chevrons are visual only for now — no menu opens (hero is the only page
-   built). "Download" is no longer a link here; the CTA on the right is the
-   single, prominent download action. */
+/* Each link carries a dropdown-affordance chevron. The chevrons are visual
+   only for now — no menu opens (hero is the only page built). "Download" is
+   no longer a link here; the CTA on the right is the single, prominent
+   download action. */
 const LINKS = [
   { label: "Features", caret: true },
-  { label: "Help", caret: false },
+  { label: "Help", caret: true },
   { label: "Pricing", caret: true },
 ] as const;
 
