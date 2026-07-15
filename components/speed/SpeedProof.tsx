@@ -1,9 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { Pill } from "@/components/hero/Pill";
-import { Track } from "./Track";
-import { RUN_SENTENCE, useReducedMotion } from "./useSpeedProof";
+import { SpeedLane } from "./SpeedLane";
+import { loopFastSec, SPEED, useReducedMotion } from "./useSpeedProof";
 
 /* The 5× glyph — the visual anchor, carrying the hero's coral→violet→amber
    trio as a clipped gradient so the section's best colour lands first. */
@@ -12,15 +10,14 @@ const FIVE_X_GRADIENT =
 
 export function SpeedProof() {
   const reduced = useReducedMotion();
-  const energyRef = useRef(0);
 
   return (
-    /* Height-aware like the hero: title block up top, a flexible gap, the
-       full-width track + waypoint labels mid-low, the pill grounded at the
-       bottom — all distributed with flex spacers so it scales to any screen. */
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden px-6 pb-[clamp(1.5rem,4vh,3rem)] pt-[clamp(2rem,7vh,5rem)] text-center">
-      {/* Title: giant 5× (the ratio) + the insight line. Each surface says
-          something distinct — the numbers 40/200 live only on the track. */}
+    /* Height-aware like the hero: title block up top, a flexible gap, then the
+       two lanes filling the mid-low band. No pill. `snap-start` lands the
+       scroll cleanly on this section (snapping is gated on <html>). */
+    <section className="snap-start relative flex min-h-[100svh] flex-col overflow-hidden px-6 pb-[clamp(1.5rem,4vh,3rem)] pt-[clamp(2rem,7vh,5rem)] text-center">
+      {/* Title: giant 5× (the ratio) + the insight line. The lanes below own
+          the raw 40/200 figures — each surface says something distinct. */}
       <div>
         <span
           aria-hidden="true"
@@ -43,37 +40,31 @@ export function SpeedProof() {
         </p>
       </div>
 
-      <div className="flex-[1.2]" aria-hidden />
-
-      {/* The track — full width, given the room to sell the acceleration. */}
-      <div className="track-fit">
-        {reduced ? (
-          /* Static fallback: the clean receipt, flat, no motion. */
-          <p className="whitespace-nowrap text-left font-mono text-[clamp(11px,2.15cqw,26px)] font-bold leading-[1.5] text-[#3f434e]">
-            {RUN_SENTENCE}
-          </p>
-        ) : (
-          <div className="font-mono text-[clamp(11px,2.15cqw,26px)] font-bold leading-[1.5]">
-            <Track energyRef={energyRef} />
-          </div>
-        )}
-      </div>
-
-      {/* Waypoint labels — the raw figures, tied to the two ends of the run.
-          Same width as the track so they mark its start and finish. */}
-      <div className="mx-auto mt-[clamp(0.75rem,2vh,1.5rem)] flex w-[min(94vw,1180px)] items-center justify-between font-mono text-[0.7rem] uppercase tracking-[0.14em] sm:text-xs">
-        <span className="text-muted">40 wpm · typing</span>
-        <span className="font-semibold text-accent">200 wpm · speaking</span>
-      </div>
-
       <div className="flex-1" aria-hidden />
 
-      {/* The pill — grounded low, as it lives on a real desktop. Its waveform
-          is driven by the run's speed (energyRef), so it visibly speeds up
-          through the flight. Own instance; the hero's pill is untouched. */}
-      <div className="flex justify-center">
-        <Pill energyTargetRef={reduced ? undefined : energyRef} />
+      {/* Two lanes, asymmetric: the slow lane only needs room for a few
+          crawling words; the wide fast lane is where the flying text is the
+          show. Stacks to one column on narrow screens. */}
+      <div className="mx-auto grid w-[min(94vw,1200px)] grid-cols-1 gap-[clamp(0.75rem,1.5vw,1.5rem)] md:[grid-template-columns:minmax(15rem,18rem)_1fr]">
+        <SpeedLane
+          variant="slow"
+          label="40 wpm · typing"
+          durationSec={SPEED.loopSlowSec}
+          amp={SPEED.slowAmp}
+          cycles={SPEED.slowCycles}
+          reduced={reduced}
+        />
+        <SpeedLane
+          variant="fast"
+          label="200 wpm · speaking"
+          durationSec={loopFastSec}
+          amp={SPEED.fastAmp}
+          cycles={SPEED.fastCycles}
+          reduced={reduced}
+        />
       </div>
+
+      <div className="flex-[0.6]" aria-hidden />
     </section>
   );
 }
