@@ -35,7 +35,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${averia.variable} h-full antialiased`}
+      // snap-y + snap-mandatory land the scroll cleanly section-to-section;
+      // motion-reduce:snap-none disables it under reduced motion. Remove these
+      // three classes to turn off snapping entirely.
+      className={`${geistSans.variable} ${geistMono.variable} ${averia.variable} h-full antialiased snap-y snap-mandatory motion-reduce:snap-none`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
