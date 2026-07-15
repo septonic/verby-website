@@ -1,4 +1,5 @@
 import { DownloadButton } from "./DownloadButton";
+import { Pill } from "./Pill";
 
 export function Hero() {
   return (
@@ -26,7 +27,9 @@ export function Hero() {
 
       {/* The demo: live typing + the notch pill, one performance. */}
       <div className="mx-auto mt-16 max-w-2xl">
-        <div className="min-h-[13rem]" data-demo-slot />
+        <div className="flex min-h-[13rem] items-center justify-center">
+          <Pill />
+        </div>
       </div>
 
       <div className="mt-14">

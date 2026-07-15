@@ -1,0 +1,65 @@
+/* Faithful port of the Verby notch pill (app source: renderer/notch.css).
+   Every value below matches the real renderer px-for-px so the hero shows
+   the same object users get on their desktop. */
+
+.stage {
+  width: 120px;
+  height: 30px;
+  transform-origin: center;
+}
+
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 120px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 15px; /* fully rounded capsule (= height/2) */
+  background: #161616;
+  /* The app's easing language, kept for fidelity even where unused here. */
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    width 0.28s cubic-bezier(0.32, 0.72, 0.28, 1),
+    height 0.28s cubic-bezier(0.32, 0.72, 0.28, 1),
+    border-radius 0.28s cubic-bezier(0.32, 0.72, 0.28, 1);
+}
+
+/* The X control — decorative here (it's a demo), but styled exactly. */
+.btnStop {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3d3d3d;
+  transition: background 0.14s ease;
+}
+.btnStop:hover {
+  background: #4d4d4d;
+}
+
+/* Waveform: a row of dots that stretch into bars with the audio level.
+   Height writes are confined to this box (contain) so the rAF loop never
+   causes layout work outside the pill. */
+.wave {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  contain: layout paint;
+}
+
+.bar {
+  width: 2.5px;
+  height: 2.5px; /* resting: a dot */
+  border-radius: 1.25px;
+  background: #ffffff;
+  transition: height 0.06s linear;
+}
