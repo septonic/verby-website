@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
-/* Light, paper-like baseline. Ink is the app's own text color (--ink,
-   ui/hub.css); the accent is a deep sky-ink blue drawn from the app home
-   view's headline drop-shadow (rgba(22,52,92,…)) — so web and app share a
-   palette without defaulting to black. */
+/* Light baseline, grounded in the real Verby app palette (ui/hub.css):
+   ink #1d222f, soft ink #5c6478, and the app's single brand token —
+   slate-blue #3c5aa0 (buttons/focus/selection). Cool near-white ground
+   with a soft radial lift for depth (not flat paper), echoing the app's
+   "sky wash" without a photo. */
 :root {
-  --background: #faf9f7;
+  --background: #f7f8fb;
   --foreground: #1d222f;
-  --muted: #5c6270;
-  --accent: #16345c;
+  --muted: #5c6478;
+  --accent: #3c5aa0;
+  --accent-hover: #4868b2;
 }
 
 @theme inline {
@@ -16,6 +18,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-averia);
@@ -26,7 +29,10 @@ html {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(72% 58% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #f7f8fb 0%, #eef1f7 100%);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-geist-sans), -apple-system, sans-serif;
 }

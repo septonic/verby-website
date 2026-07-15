@@ -2,9 +2,9 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
-/* Primary CTA — deep sky-ink blue (--accent), drawn from the app home
-   view's own sky palette, on the light page. Placeholder link until
-   there's a hosted build. */
+/* Primary CTA — the app's own slate-blue brand token (--accent), with the
+   app's button-shadow language (inset top highlight + soft blue depth).
+   Placeholder link until there's a hosted build. */
 
 function AppleLogo({ className }: { className?: string }) {
   // Apple glyph — Font Awesome 6 Free (CC BY 4.0), path unmodified.
@@ -31,7 +31,7 @@ export function DownloadButton({ size = "lg" }: { size?: "sm" | "lg" }) {
       whileHover={reduced ? undefined : { y: size === "sm" ? -3 : -6 }}
       whileTap={reduced ? undefined : { y: -1, scale: 0.97 }}
       transition={hoverSpring}
-      className={`inline-flex items-center rounded-full bg-accent font-semibold text-white transition-shadow duration-200 hover:shadow-[0_12px_32px_rgba(22,52,92,0.28)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${sizing}`}
+      className={`inline-flex items-center rounded-full bg-accent font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_20px_rgba(60,90,160,0.28)] transition-shadow duration-200 hover:bg-accent-hover hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_34px_rgba(60,90,160,0.38)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${sizing}`}
     >
       <AppleLogo className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
       Download for macOS
