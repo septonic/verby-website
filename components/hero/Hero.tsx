@@ -14,11 +14,12 @@ export function Hero() {
         Speak naturally. Verby writes it clean.
       </p>
 
-      {/* The demo: live typing on the light ground below the sky's fade, with
-          the pill beneath — where it really sits on a desktop (bottom-center,
-          above the Dock). The pill now carries the bottom of the hero; there
-          is no separate download button here (the nav CTA is the single one). */}
-      <div className="mx-auto mt-12 max-w-2xl">
+      {/* The demo: live typing on the light ground well below the sky's fade,
+          with the pill beneath — where it really sits on a desktop
+          (bottom-center, above the Dock). The pill now carries the bottom of
+          the hero; there is no separate download button here (the nav CTA is
+          the single one). */}
+      <div className="mx-auto mt-32 max-w-2xl">
         <HeroDemo />
       </div>
     </section>
