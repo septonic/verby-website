@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { DownloadButton } from "./DownloadButton";
 
 const LINKS = ["Features", "Pricing", "Download"] as const;
@@ -7,7 +8,7 @@ export function Nav() {
   return (
     <header className="relative z-10">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <a href="/" className="flex items-center" aria-label="Verby home">
+        <Link href="/" className="flex items-center" aria-label="Verby home">
           {/* logo-lockup-charcoal.png is 678×187 (≈3.63:1) — the app's own
               dark-on-light lockup (ui/logo-lockup-charcoal.png). */}
           <Image
@@ -17,7 +18,7 @@ export function Nav() {
             height={28}
             priority
           />
-        </a>
+        </Link>
         <div className="hidden items-center gap-8 text-sm text-muted sm:flex">
           {LINKS.map((label) => (
             <a
