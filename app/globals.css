@@ -29,6 +29,11 @@ body {
   font-family: var(--font-geist-sans), -apple-system, sans-serif;
 }
 
+::selection {
+  background: var(--accent);
+  color: #1a1a1a;
+}
+
 /* Demo caret — blinks during holds, solid while typing. */
 @keyframes caret-blink {
   0%,

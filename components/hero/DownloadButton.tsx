@@ -1,5 +1,9 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
 /* Primary CTA — cream chip on dark, echoing the app's own CTA (.nx-cta,
-   #ece6d8 on #1a1a1a). Spring hover lands with the polish pass. */
+   #ece6d8 on #1a1a1a). Placeholder link until there's a hosted build. */
 
 function AppleLogo({ className }: { className?: string }) {
   // Apple glyph — Font Awesome 6 Free (CC BY 4.0), path unmodified.
@@ -10,18 +14,26 @@ function AppleLogo({ className }: { className?: string }) {
   );
 }
 
+/* Lift/bounce on hover — playful but restrained; a lightly underdamped
+   spring gives the settle a single soft bounce. */
+const hoverSpring = { type: "spring" as const, stiffness: 400, damping: 12 };
+
 export function DownloadButton({ size = "lg" }: { size?: "sm" | "lg" }) {
+  const reduced = useReducedMotion();
   const sizing =
     size === "sm"
       ? "gap-1.5 px-4 py-2 text-[13px]"
       : "gap-2.5 px-7 py-3.5 text-[15px]";
   return (
-    <a
+    <motion.a
       href="#"
-      className={`inline-flex items-center rounded-full bg-accent font-semibold text-[#1a1a1a] ${sizing}`}
+      whileHover={reduced ? undefined : { y: size === "sm" ? -3 : -6 }}
+      whileTap={reduced ? undefined : { y: -1, scale: 0.97 }}
+      transition={hoverSpring}
+      className={`inline-flex items-center rounded-full bg-accent font-semibold text-[#1a1a1a] transition-shadow duration-200 hover:shadow-[0_12px_32px_rgba(236,230,216,0.18)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${sizing}`}
     >
       <AppleLogo className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
       Download for macOS
-    </a>
+    </motion.a>
   );
 }
