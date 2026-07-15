@@ -69,6 +69,16 @@ body {
   margin-inline: auto;
 }
 
+/* The speed-track fit box (section 2). A container-query context so the track
+   text scales to the box width (cqw) and the ~15-word receipt stays on ONE
+   line at every viewport — the same scale-to-fit trick as .demo-fit, widened
+   for the longer sentence. */
+.track-fit {
+  container-type: inline-size;
+  width: min(94vw, 1180px);
+  margin-inline: auto;
+}
+
 ::selection {
   background: var(--accent);
   color: #ffffff;
