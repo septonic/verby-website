@@ -59,43 +59,34 @@ export type WordState = {
     updates never touch a layout-animated element. */
 export type ActiveWord = { id: string; text: string };
 
-/* ── The three spoken lines. General first; the coding angle plays last. ── */
+/* ── The three spoken lines. General first; the coding angle plays last.
+   Kept short so the single-line demo can render large at every viewport —
+   the widest transient (~42 chars) drives the scale-to-fit. Every clean
+   result is fully-spelled prose (Verby's promise is polished text). ── */
 const LINES: TokenSpec[][] = [
-  // 1 · a message — removals only
+  // 1 · a message — a filler + a duplicate word
   [
     { text: "Hey," },
-    { text: "I" },
-    { text: "I", fix: "remove" },
-    { text: "wanted" },
-    { text: "to" },
-    { text: "say" },
+    { text: "can" },
+    { text: "you" },
     { text: "um", fix: "remove" },
-    { text: "thanks" },
-    { text: "so" },
-    { text: "much" },
-    { text: "for" },
-    { text: "like", fix: "remove" },
-    { text: "covering" },
-    { text: "my" },
-    { text: "shift" },
-    { text: "yesterday." },
+    { text: "send" },
+    { text: "me" },
+    { text: "the" },
+    { text: "the", fix: "remove" },
+    { text: "notes?" },
   ],
-  // 2 · a note — removals + a mis-transcription ("oatmeal" → "oat milk")
+  // 2 · a note — a mis-transcription ("oatmeal" → "oat milk") + a filler
   [
     { text: "Note" },
     { text: "to" },
     { text: "self:" },
-    { text: "uh", fix: "remove" },
     { text: "buy" },
     { text: "oatmeal", fix: { replaceWith: "oat milk" } },
     { text: "and" },
-    { text: "um", fix: "remove" },
+    { text: "uh", fix: "remove" },
     { text: "call" },
-    { text: "the" },
-    { text: "the", fix: "remove" },
-    { text: "dentist" },
-    { text: "on" },
-    { text: "Monday." },
+    { text: "mom." },
   ],
   // 3 · a prompt to a coding agent — group removal with recase + replacement
   [
@@ -104,18 +95,9 @@ const LINES: TokenSpec[][] = [
     { text: "um", fix: "remove", recaseNext: "Can" },
     { text: "can" },
     { text: "you" },
-    { text: "refactor" },
-    { text: "the" },
-    { text: "the", fix: "remove" },
-    { text: "auth" },
-    { text: "handler" },
-    { text: "to" },
-    { text: "uh", fix: "remove" },
     { text: "use" },
     { text: "a sink await", fix: { replaceWith: "async/await" } },
-    { text: "instead" },
-    { text: "of" },
-    { text: "callbacks?" },
+    { text: "here?" },
   ],
 ];
 
