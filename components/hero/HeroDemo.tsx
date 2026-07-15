@@ -80,13 +80,12 @@ export function HeroDemo() {
     useHeroPerformance();
 
   if (reduced) {
-    // Static fallback: the clean sentence, the pill at rest.
+    // Static fallback: the clean sentence, the pill at rest. Plain text
+    // (not gap-spaced spans) so screen readers get real word boundaries.
     return (
       <div className="flex flex-col items-center">
-        <p className={`${TEXT_CLASSES} min-h-[8.5rem] text-zinc-100`}>
-          {words.map((w) => (
-            <span key={w.id}>{w.text}</span>
-          ))}
+        <p className="mx-auto min-h-[8.5rem] max-w-xl text-center text-xl font-medium leading-snug text-zinc-100 sm:text-2xl">
+          {words.map((w) => w.text).join(" ")}
         </p>
         <div className="mt-9">
           <Pill />
