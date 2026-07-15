@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /* ── Every rhythm constant in one place — tune the feel by eye here. ──────
    Deliberately slow: the viewer must have time to READ each mistake before
@@ -48,6 +48,13 @@ export type TokenSpec = {
   /** When this token's fix fires, the next surviving token becomes this
       text (e.g. "can" → "Can" once a leading filler group is removed). */
   recaseNext?: string;
+  /** Bullet-item membership (0-based) — this word flies to that row when
+      the line formats into a list. Absent = stays in the sentence. */
+  item?: number;
+  /** Surface form once moved into its bullet ("milk," → "milk"). */
+  bulletText?: string;
+  /** Connective dropped silently (fade, no strike) when formatting begins. */
+  dropOnFormat?: true;
 };
 
 export type WordState = {
@@ -57,16 +64,28 @@ export type WordState = {
   strikeColor?: string;
   strikeDelayMs?: number;
   entering?: boolean; // replacement word — springs into the slot
+  item?: number;
+  bulletText?: string;
+  dropOnFormat?: true;
+  exitStyle?: "pop" | "fade"; // fade = gentle drop, no strike theatrics
+};
+
+export type LineSpec = {
+  tokens: TokenSpec[];
+  /** After the line is typed and cleaned, Verby reformats it. */
+  format?: { kind: "bullets" };
 };
 
 /** The word currently being typed — kept OUT of `words` so per-character
     updates never touch a layout-animated element. */
 export type ActiveWord = { id: string; text: string };
 
-/* ── The three spoken lines. General first; the coding angle plays last. ── */
-const LINES: TokenSpec[][] = [
+/* ── The four spoken lines. General first; the coding angle plays last;
+      the list beat shows formatting intelligence, not just cleanup. ── */
+const LINES: LineSpec[] = [
   // 1 · a message — removals only
-  [
+  {
+    tokens: [
     { text: "Hey," },
     { text: "I" },
     { text: "I", fix: "remove" },
@@ -83,9 +102,11 @@ const LINES: TokenSpec[][] = [
     { text: "my" },
     { text: "shift" },
     { text: "yesterday." },
-  ],
+    ],
+  },
   // 2 · a note — removals + a mis-transcription ("oatmeal" → "oat milk")
-  [
+  {
+    tokens: [
     { text: "Note" },
     { text: "to" },
     { text: "self:" },
@@ -100,9 +121,11 @@ const LINES: TokenSpec[][] = [
     { text: "dentist" },
     { text: "on" },
     { text: "Monday." },
-  ],
+    ],
+  },
   // 3 · a prompt to a coding agent — group removal with recase + replacement
-  [
+  {
+    tokens: [
     { text: "okay", fix: "remove" },
     { text: "so", fix: "remove" },
     { text: "um", fix: "remove", recaseNext: "Can" },
@@ -120,7 +143,25 @@ const LINES: TokenSpec[][] = [
     { text: "instead" },
     { text: "of" },
     { text: "callbacks?" },
-  ],
+    ],
+  },
+  // 4 · a rambled list — Verby reformats it into clean bullets
+  {
+    format: { kind: "bullets" },
+    tokens: [
+      { text: "Grocery" },
+      { text: "run:" },
+      { text: "um", fix: "remove" },
+      { text: "oat", item: 0, bulletText: "Oat" },
+      { text: "milk,", item: 0, bulletText: "milk" },
+      { text: "uh", fix: "remove" },
+      { text: "eggs,", item: 1, bulletText: "Eggs" },
+      { text: "some", fix: "remove" },
+      { text: "coffee,", item: 2, bulletText: "Coffee" },
+      { text: "and", dropOnFormat: true },
+      { text: "bananas.", item: 3, bulletText: "Bananas" },
+    ],
+  },
 ];
 
 type CorrectionEvent = {
@@ -189,20 +230,36 @@ function cleanWords(line: TokenSpec[], lineIdx: number): WordState[] {
 
 const tokenIdxOf = (id: string) => parseInt(id.split("-")[1], 10);
 
+/* Reduced-motion, the React way: a media-query subscription instead of a
+   setState inside the engine effect (hydration-safe — server says false,
+   the client snapshot corrects it before paint). */
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
+/** Static fallback copy for prefers-reduced-motion. */
+export const REDUCED_FALLBACK_TEXT = cleanWords(LINES[0].tokens, 0)
+  .map((w) => w.text)
+  .join(" ");
+
 export function useHeroPerformance() {
   const [words, setWords] = useState<WordState[]>([]);
   const [activeWord, setActiveWord] = useState<ActiveWord | null>(null);
+  const [bulletsBuilt, setBulletsBuilt] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [lineKey, setLineKey] = useState(0);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCED_QUERY).matches,
+    () => false,
+  );
   const energyTargetRef = useRef(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setReduced(true);
-      setWords(cleanWords(LINES[0], 0));
-      return;
-    }
+    if (reduced) return; // static fallback renders REDUCED_FALLBACK_TEXT
 
     let alive = true;
     const timeouts = new Set<number>();
@@ -241,7 +298,17 @@ export function useHeroPerformance() {
       }
       // One discrete commit: the finished word joins the layout flow.
       setActiveWord(null);
-      setWords((ws) => [...ws, { id, text: tok.text, status: "done" }]);
+      setWords((ws) => [
+        ...ws,
+        {
+          id,
+          text: tok.text,
+          status: "done" as const,
+          item: tok.item,
+          bulletText: tok.bulletText,
+          dropOnFormat: tok.dropOnFormat,
+        },
+      ]);
       await sleep(T.wordGapMs + jitter());
     }
 
@@ -315,11 +382,13 @@ export function useHeroPerformance() {
       await sleep(T.replaceEnterMs); // let the spring-in read
     }
 
-    async function playLine(line: TokenSpec[], li: number) {
+    async function playLine(spec: LineSpec, li: number) {
+      const line = spec.tokens;
       playCount++;
       setLineKey(playCount);
       setWords([]);
       setActiveWord(null);
+      setBulletsBuilt(0);
       await sleep(T.lineFadeInDelayMs);
       if (!alive) return;
 
@@ -355,7 +424,35 @@ export function useHeroPerformance() {
       await Promise.all(running);
       if (!alive) return;
 
-      await sleep(T.lineEndHoldMs); // sit with the clean sentence
+      if (spec.format?.kind === "bullets") {
+        // ── The formatting beat: the clean ramble reorganizes itself. ──
+        await sleep(T.bulletHoldBeforeMs); // sit with the ramble first
+        if (!alive) return;
+        // Connectives drop gently — a fade, not strike theatrics.
+        setWords((ws) =>
+          ws.map((w) =>
+            w.dropOnFormat ? { ...w, exitStyle: "fade" as const } : w,
+          ),
+        );
+        await sleep(30); // let the exit style land in the tree
+        setWords((ws) => ws.filter((w) => !w.dropOnFormat));
+        await sleep(T.dropFadeMs);
+        // Items fly to their rows one at a time; dots spring in per row.
+        const itemCount =
+          1 + Math.max(...spec.tokens.map((t) => t.item ?? -1));
+        for (let i = 0; i < itemCount && alive; i++) {
+          setWords((ws) =>
+            ws.map((w) =>
+              w.item === i && w.bulletText ? { ...w, text: w.bulletText } : w,
+            ),
+          );
+          setBulletsBuilt(i + 1);
+          await sleep(T.bulletStaggerMs);
+        }
+        await sleep(T.bulletEndHoldMs); // sit with the finished list
+      } else {
+        await sleep(T.lineEndHoldMs); // sit with the clean sentence
+      }
       await sleep(T.betweenLinesMs);
     }
 
@@ -372,7 +469,15 @@ export function useHeroPerformance() {
       alive = false;
       timeouts.forEach((t) => clearTimeout(t));
     };
-  }, []);
+  }, [reduced]);
 
-  return { words, activeWord, speaking, lineKey, reduced, energyTargetRef };
+  return {
+    words,
+    activeWord,
+    bulletsBuilt,
+    speaking,
+    lineKey,
+    reduced,
+    energyTargetRef,
+  };
 }

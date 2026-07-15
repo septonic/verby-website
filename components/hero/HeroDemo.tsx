@@ -4,6 +4,7 @@ import { memo } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Pill } from "./Pill";
 import {
+  REDUCED_FALLBACK_TEXT,
   TIMING,
   useHeroPerformance,
   type WordState,
@@ -11,6 +12,34 @@ import {
 
 /* The reflow spring — what makes a deleted word's gap close physically. */
 const spring = { type: "spring" as const, stiffness: 520, damping: 38, mass: 1 };
+
+/* Exit flavors: struck words POP (the preserved treatment); dropped
+   connectives FADE; bullet-item words hide instantly — their layoutId twin
+   mounts in a bullet row the same render, and motion flies it over from
+   this word's last position (any visible exit here would fight the flight;
+   fallback if the flight ever glitches: give items the fade exit too). */
+function exitFor(w: WordState) {
+  if (w.exitStyle === "fade") {
+    return {
+      opacity: 0,
+      transition: { duration: TIMING.dropFadeMs / 1000 },
+    };
+  }
+  if (w.item !== undefined) {
+    return { opacity: 0, transition: { duration: 0 } };
+  }
+  return {
+    // pop, then vanish — siblings spring closed via popLayout.
+    // Duration comes from TIMING so the engine's waits can't drift.
+    opacity: [1, 1, 0],
+    scale: [1, 1.12, 0.4],
+    transition: {
+      duration: TIMING.exitPopMs / 1000,
+      times: [0, 0.35, 1] as number[],
+      ease: "easeIn" as const,
+    },
+  };
+}
 
 const Word = memo(function Word({ w }: { w: WordState }) {
   const struck = w.status === "struck";
@@ -25,17 +54,7 @@ const Word = memo(function Word({ w }: { w: WordState }) {
         y: 0,
         color: struck ? "#9a9ca3" : "#1d222f", // struck words dim to grey; live text is app ink
       }}
-      exit={{
-        // pop, then vanish — siblings spring closed via popLayout.
-        // Duration comes from TIMING so the engine's waits can't drift.
-        opacity: [1, 1, 0],
-        scale: [1, 1.12, 0.4],
-        transition: {
-          duration: TIMING.exitPopMs / 1000,
-          times: [0, 0.35, 1],
-          ease: "easeIn",
-        },
-      }}
+      exit={exitFor(w)}
       transition={{
         ...spring,
         color: { duration: 0.16 },
@@ -91,8 +110,10 @@ function Tail({ text, solid }: { text: string; solid: boolean }) {
   );
 }
 
+/* The sentence row — type scale lives on the line wrapper so the bullet
+   rows inherit it too. */
 const TEXT_CLASSES =
-  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 text-lg font-normal leading-relaxed sm:text-xl";
+  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5";
 
 /* The composer card: a minimal, native-feeling text input the demo "types
    into" — visual frame only, nothing functional. The send button strip is
@@ -123,8 +144,24 @@ function Composer({ children }: { children: React.ReactNode }) {
 }
 
 export function HeroDemo() {
-  const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
-    useHeroPerformance();
+  const {
+    words,
+    activeWord,
+    bulletsBuilt,
+    speaking,
+    lineKey,
+    reduced,
+    energyTargetRef,
+  } = useHeroPerformance();
+
+  // Bullet beat: words whose item has been "built" leave the sentence and
+  // render in their own row — same layoutId, so motion flies them over.
+  const sentenceWords = words.filter(
+    (w) => w.item === undefined || w.item >= bulletsBuilt,
+  );
+  const rows = Array.from({ length: bulletsBuilt }, (_, i) =>
+    words.filter((w) => w.item === i),
+  );
 
   if (reduced) {
     // Static fallback: the clean sentence in the composer, the pill at rest.
@@ -133,8 +170,8 @@ export function HeroDemo() {
     return (
       <div className="flex flex-col items-center">
         <Composer>
-          <p className="min-h-[9.75rem] text-lg font-normal leading-relaxed text-foreground sm:text-xl">
-            {words.map((w) => w.text).join(" ")}
+          <p className="min-h-[11rem] text-lg font-normal leading-relaxed text-foreground sm:text-xl">
+            {REDUCED_FALLBACK_TEXT}
           </p>
         </Composer>
         <div className="mt-8">
@@ -150,7 +187,7 @@ export function HeroDemo() {
         Speak with filler words and stumbles — Verby types the clean sentence.
       </p>
       <Composer>
-        <div aria-hidden="true" className="min-h-[9.75rem]">
+        <div aria-hidden="true" className="min-h-[11rem]">
           <AnimatePresence mode="wait">
             <motion.div
               key={lineKey}
@@ -158,15 +195,41 @@ export function HeroDemo() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className={`${TEXT_CLASSES} text-foreground`}
+              className="text-lg font-normal leading-relaxed text-foreground sm:text-xl"
             >
               <LayoutGroup>
-                <AnimatePresence mode="popLayout">
-                  {words.map((w) => (
-                    <Word key={w.id} w={w} />
-                  ))}
-                </AnimatePresence>
-                <Tail text={activeWord?.text ?? ""} solid={speaking} />
+                <div className={TEXT_CLASSES}>
+                  <AnimatePresence mode="popLayout">
+                    {sentenceWords.map((w) => (
+                      <Word key={w.id} w={w} />
+                    ))}
+                  </AnimatePresence>
+                  {bulletsBuilt === 0 && (
+                    <Tail text={activeWord?.text ?? ""} solid={speaking} />
+                  )}
+                </div>
+                {rows.map((row, i) => (
+                  <motion.div
+                    layout
+                    key={`item-${i}`}
+                    className="mt-1.5 flex items-baseline gap-x-[0.32em] pl-1"
+                  >
+                    <motion.span
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 520,
+                        damping: 30,
+                        delay: TIMING.bulletDotDelayMs / 1000,
+                      }}
+                      className="mr-1.5 h-[5px] w-[5px] self-center rounded-full bg-foreground/50"
+                    />
+                    {row.map((w) => (
+                      <Word key={w.id} w={w} />
+                    ))}
+                  </motion.div>
+                ))}
               </LayoutGroup>
             </motion.div>
           </AnimatePresence>
