@@ -22,7 +22,7 @@ const Word = memo(function Word({ w }: { w: WordState }) {
         opacity: 1,
         scale: 1,
         y: 0,
-        color: struck ? "#9a9ca3" : "#1d222f", // struck words dim to grey; live text is app ink
+        color: struck ? "#9a9ca3" : "#3f434e", // struck words dim to grey; live text is a softened ink (~15% lighter than app ink)
       }}
       exit={{
         // pop, then vanish — siblings spring closed via popLayout.
@@ -96,7 +96,7 @@ function Tail({ text, solid }: { text: string; solid: boolean }) {
    viewport. Single line ⇒ words only ever slide sideways during a correction,
    never across a wrap boundary — so they can never paint over each other. */
 const TEXT_CLASSES =
-  "flex flex-nowrap items-baseline justify-start gap-x-[0.32em] whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-foreground";
+  "flex flex-nowrap items-baseline justify-start gap-x-[0.32em] whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-[#3f434e]";
 
 export function HeroDemo() {
   const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
@@ -108,7 +108,7 @@ export function HeroDemo() {
     return (
       <div className="flex flex-col items-center">
         <div className="demo-fit text-left">
-          <p className="whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-foreground">
+          <p className="whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-[#3f434e]">
             {REDUCED_FALLBACK_TEXT}
           </p>
         </div>
