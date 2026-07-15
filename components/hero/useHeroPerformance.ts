@@ -3,29 +3,31 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /* ── Every rhythm constant in one place — tune the feel by eye here. ──────
-   Brisk but readable: the viewer must still have time to READ each mistake
-   before it's struck and removed — that beat is the point. */
+   Brisk and confident, but the mistake must still READ before it's struck
+   and removed — the linger below is the load-bearing readability beat. The
+   perceived slowness of the earlier cut lived in the linger + end-holds
+   (not the char cadence), so those take the deepest trims. */
 export const TIMING = {
-  // typing — human-watchable
-  charMs: 65, // per-character typing cadence
-  charJitterMs: 22, // ± human wobble per char
-  wordGapMs: 140, // extra beat between words
+  // typing — brisk (~205 wpm feel), each letter still distinct
+  charMs: 46, // per-character typing cadence
+  charJitterMs: 16, // ± human wobble per char
+  wordGapMs: 90, // extra beat between words
   lookaheadTokens: 2, // tokens typed past a mistake before its fix fires
   // corrections
-  holdBeforeStrikeMs: 260, // beat between fix firing and the line drawing
-  strikeDrawMs: 450, // the cross-out drawing itself
-  strikeStaggerMs: 120, // per-word offset when a group is struck
-  strikeLingerMs: 1000, // struck word sits READABLE before the pop
-  exitPopMs: 280, // the pop-vanish itself — render reads this too
-  exitSettleMs: 120, // buffer after the pop before a replacement mounts
-  replaceEnterMs: 260, // let the replacement's spring-in read
-  breathMs: 420, // micro-pause in typing while a fix lands
+  holdBeforeStrikeMs: 180, // beat between fix firing and the line drawing
+  strikeDrawMs: 300, // the cross-out drawing itself
+  strikeStaggerMs: 90, // per-word offset when a group is struck
+  strikeLingerMs: 620, // struck word sits READABLE before the pop
+  exitPopMs: 240, // the pop-vanish itself — render reads this too
+  exitSettleMs: 90, // buffer after the pop before a replacement mounts
+  replaceEnterMs: 200, // let the replacement's spring-in read
+  breathMs: 300, // micro-pause in typing while a fix lands
   // line rhythm
-  initialDelayMs: 800,
-  lineFadeInDelayMs: 300,
-  lineEndHoldMs: 2600, // sit with the clean sentence
-  betweenLinesMs: 700,
-  lineEndCorrectionGapMs: 700, // spacing when several fixes fire at line end
+  initialDelayMs: 500,
+  lineFadeInDelayMs: 220,
+  lineEndHoldMs: 1600, // sit with the clean sentence
+  betweenLinesMs: 450,
+  lineEndCorrectionGapMs: 480, // spacing when several fixes fire at line end
   // pill waveform drive
   energy: { typing: 0.85, breath: 0.18 },
 } as const;

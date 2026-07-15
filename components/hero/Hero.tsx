@@ -8,9 +8,13 @@ export function Hero() {
         The fastest keyboard is <span className="text-accent">your voice.</span>
       </h1>
 
-      {/* The demo: live typing in a composer, the pill beneath — where it
-          actually sits on a real desktop (bottom-center, above the Dock). */}
-      <div className="mx-auto mt-12 max-w-2xl">
+      <p className="mx-auto mt-5 max-w-md text-base text-muted sm:text-lg">
+        Speak naturally. Verby writes it clean.
+      </p>
+
+      {/* The demo: live typing, the pill beneath — where it actually sits on
+          a real desktop (bottom-center, above the Dock). */}
+      <div className="mx-auto mt-11 max-w-2xl">
         <HeroDemo />
       </div>
 
