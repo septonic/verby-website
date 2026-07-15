@@ -1,10 +1,7 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
-
-/* Primary CTA — the app's own slate-blue brand token (--accent), with the
-   app's button-shadow language (inset top highlight + soft blue depth).
-   Placeholder link until there's a hosted build. */
+/* Primary CTA — the app's own slate-blue brand token (--accent). No hover
+   bounce and no drop shadow (a flat, calm button); a hairline top highlight
+   plus a faint ring give it just enough edge over the sky. Placeholder link
+   until there's a hosted build. */
 
 function AppleLogo({ className }: { className?: string }) {
   // Apple glyph — Font Awesome 6 Free (CC BY 4.0), path unmodified.
@@ -15,26 +12,18 @@ function AppleLogo({ className }: { className?: string }) {
   );
 }
 
-/* Lift/bounce on hover — playful but restrained; a lightly underdamped
-   spring gives the settle a single soft bounce. */
-const hoverSpring = { type: "spring" as const, stiffness: 400, damping: 12 };
-
 export function DownloadButton({ size = "lg" }: { size?: "sm" | "lg" }) {
-  const reduced = useReducedMotion();
   const sizing =
     size === "sm"
       ? "gap-1.5 px-4 py-2 text-[13px]"
       : "gap-2.5 px-7 py-3.5 text-[15px]";
   return (
-    <motion.a
+    <a
       href="#"
-      whileHover={reduced ? undefined : { y: size === "sm" ? -3 : -6 }}
-      whileTap={reduced ? undefined : { y: -1, scale: 0.97 }}
-      transition={hoverSpring}
-      className={`inline-flex items-center rounded-full bg-accent font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_20px_rgba(60,90,160,0.28)] transition-shadow duration-200 hover:bg-accent-hover hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_34px_rgba(60,90,160,0.38)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${sizing}`}
+      className={`inline-flex items-center rounded-full bg-accent font-semibold text-white ring-1 ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${sizing}`}
     >
       <AppleLogo className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
       Download for macOS
-    </motion.a>
+    </a>
   );
 }
