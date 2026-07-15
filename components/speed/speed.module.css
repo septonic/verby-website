@@ -106,7 +106,9 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
-  padding-right: 3em; /* the gap before the passage repeats (replaces the dots) */
+  /* No extra gap before the repeat — the last token's own 0.4em spacing is the
+     only break, so the seam matches every other word space (no visible gap). */
+  padding-right: 0;
 }
 .token {
   display: inline-block;
