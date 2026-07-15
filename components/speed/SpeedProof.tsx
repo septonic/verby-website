@@ -1,10 +1,10 @@
 "use client";
 
 import { SpeedLane } from "./SpeedLane";
-import { loopFastSec, SPEED, useReducedMotion } from "./useSpeedProof";
+import { SPEED, useReducedMotion } from "./useSpeedProof";
 
 /* The 5× glyph — the visual anchor, carrying the hero's coral→violet→amber
-   trio as a clipped gradient so the section's best colour lands first. */
+   trio as a clipped gradient. This is the ONLY place the trio appears. */
 const FIVE_X_GRADIENT =
   "linear-gradient(105deg, #e5573f 0%, #7c5cf0 52%, #c9940a 100%)";
 
@@ -12,9 +12,8 @@ export function SpeedProof() {
   const reduced = useReducedMotion();
 
   return (
-    /* Height-aware like the hero: title block up top, a flexible gap, then the
-       two lanes filling the mid-low band. No pill. `snap-start` lands the
-       scroll cleanly on this section (snapping is gated on <html>). */
+    /* Height-aware like the hero: title block up top, then the two lanes grow
+       to fill the rest so there's no dead gap above/below them. */
     <section className="snap-start relative flex min-h-[100svh] flex-col overflow-hidden px-6 pb-[clamp(1.5rem,4vh,3rem)] pt-[clamp(2rem,7vh,5rem)] text-center">
       {/* Title: giant 5× (the ratio) + the insight line. The lanes below own
           the raw 40/200 figures — each surface says something distinct. */}
@@ -40,31 +39,25 @@ export function SpeedProof() {
         </p>
       </div>
 
-      <div className="flex-1" aria-hidden />
-
-      {/* Two lanes, asymmetric: the slow lane only needs room for a few
-          crawling words; the wide fast lane is where the flying text is the
-          show. Stacks to one column on narrow screens. */}
-      <div className="mx-auto grid w-[min(94vw,1200px)] grid-cols-1 gap-[clamp(0.75rem,1.5vw,1.5rem)] md:[grid-template-columns:minmax(15rem,18rem)_1fr]">
+      {/* Two lanes, asymmetric, filling the remaining height (no dead gap).
+          Slow lane narrow (few crawling words); wide fast lane is the show.
+          Stacks to one column on narrow screens. */}
+      <div className="mx-auto mt-[clamp(1.75rem,5vh,3.5rem)] grid w-[min(94vw,1240px)] flex-1 grid-cols-1 items-stretch gap-[clamp(0.75rem,1.5vw,1.5rem)] [max-height:26rem] md:[grid-template-columns:minmax(15rem,18rem)_1fr]">
         <SpeedLane
           variant="slow"
-          label="40 wpm · typing"
-          durationSec={SPEED.loopSlowSec}
-          amp={SPEED.slowAmp}
-          cycles={SPEED.slowCycles}
+          eyebrow="Typing"
+          metric="40 wpm"
+          durationSec={SPEED.slowSec}
           reduced={reduced}
         />
         <SpeedLane
           variant="fast"
-          label="200 wpm · speaking"
-          durationSec={loopFastSec}
-          amp={SPEED.fastAmp}
-          cycles={SPEED.fastCycles}
+          eyebrow="Speaking"
+          metric="200 wpm"
+          durationSec={SPEED.fastSec}
           reduced={reduced}
         />
       </div>
-
-      <div className="flex-[0.6]" aria-hidden />
     </section>
   );
 }
