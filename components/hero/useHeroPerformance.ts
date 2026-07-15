@@ -275,30 +275,12 @@ export function useHeroPerformance() {
       );
       const drawTotal =
         T.strikeDrawMs + T.strikeStaggerMs * (ev.endIdx - ev.startIdx);
+      // LINGER: the struck words sit fully readable — the point of the beat.
       await sleep(drawTotal + T.strikeLingerMs);
       if (!alive) return;
 
-      // Pop: removal collapses the gap; replacement springs the fix in.
-      if (ev.kind === "remove") {
-        setWords((ws) => ws.filter((w) => !inRun(w.id)));
-      } else {
-        setWords((ws) =>
-          ws.flatMap((w) => {
-            if (!inRun(w.id)) return [w];
-            if (tokenIdxOf(w.id) === ev.startIdx) {
-              return [
-                {
-                  id: `${w.id}r`,
-                  text: ev.replaceWith!,
-                  status: "done" as const,
-                  entering: true,
-                },
-              ];
-            }
-            return [];
-          }),
-        );
-      }
+      // Pop: the struck run exits; neighbors spring the gap closed.
+      setWords((ws) => ws.filter((w) => !inRun(w.id)));
       if (ev.recase) {
         const targetId = `${li}-${ev.recase.idx}`;
         const to = ev.recase.to;
@@ -308,6 +290,29 @@ export function useHeroPerformance() {
           ),
         );
       }
+
+      if (ev.kind !== "replace") return;
+
+      // Wait out the pop (popLayout keeps the exiter absolutely-positioned
+      // over the slot until it finishes) plus a settle beat — only THEN
+      // mount the replacement, so struck word and fix can never overlap.
+      await sleep(T.exitPopMs + T.exitSettleMs);
+      if (!alive) return;
+
+      setWords((ws) => {
+        // Typing may have appended words meanwhile — splice at token order.
+        const at = ws.findIndex((w) => tokenIdxOf(w.id) > ev.startIdx);
+        const repl: WordState = {
+          id: `${li}-${ev.startIdx}r`,
+          text: ev.replaceWith!,
+          status: "done",
+          entering: true,
+        };
+        return at === -1
+          ? [...ws, repl]
+          : [...ws.slice(0, at), repl, ...ws.slice(at)];
+      });
+      await sleep(T.replaceEnterMs); // let the spring-in read
     }
 
     async function playLine(line: TokenSpec[], li: number) {
