@@ -24,8 +24,9 @@ export const TIMING = {
   energy: { typing: 0.85, breath: 0.15 }, // pill waveform drive
 } as const;
 
-/* Cross-out palette — coral / violet / the app's own warning amber. */
-export const STRIKE_COLORS = ["#ff7a68", "#a78bfa", "#f4c443"];
+/* Cross-out palette — coral / violet / amber, deepened to hold contrast on
+   the light page (originals were tuned on dark). Eye-tune candidates. */
+export const STRIKE_COLORS = ["#e5573f", "#7c5cf0", "#c9940a"];
 
 export type TokenSpec = {
   /** Surface form as "transcribed" (typed char by char). */

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Averia_Serif_Libre, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,8 +12,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/* The app's own display face — the hub home headline (ui/hub.css
+   .hero-headline) is Averia Serif Libre 400, so site and app read as one
+   product. Not a variable font, so the weight must be pinned. */
+const averia = Averia_Serif_Libre({
+  variable: "--font-averia",
+  weight: "400",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "Verby — Just speak. It types clean.",
+  title: "Verby — The fastest keyboard is your voice.",
   description:
     "A voice agent for your Mac. Speak naturally — Verby transcribes, strips the ums and stumbles, and pastes polished text right where your cursor is.",
 };
@@ -26,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${averia.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

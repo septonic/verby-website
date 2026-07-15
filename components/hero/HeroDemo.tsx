@@ -22,7 +22,7 @@ const Word = memo(function Word({ w }: { w: WordState }) {
         opacity: 1,
         scale: 1,
         y: 0,
-        color: struck ? "#8a8a8c" : "#f4f4f5", // struck words dim to the app's grey
+        color: struck ? "#9a9ca3" : "#1d222f", // struck words dim to grey; live text is app ink
       }}
       exit={{
         // pop, then vanish — siblings spring closed via popLayout
@@ -84,7 +84,7 @@ export function HeroDemo() {
     // (not gap-spaced spans) so screen readers get real word boundaries.
     return (
       <div className="flex flex-col items-center">
-        <p className="mx-auto min-h-[8.5rem] max-w-xl text-center text-xl font-medium leading-snug text-zinc-100 sm:text-2xl">
+        <p className="mx-auto min-h-[8.5rem] max-w-xl text-center text-xl font-medium leading-snug text-foreground sm:text-2xl">
           {words.map((w) => w.text).join(" ")}
         </p>
         <div className="mt-9">
@@ -110,7 +110,7 @@ export function HeroDemo() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className={`${TEXT_CLASSES} text-zinc-100`}
+            className={`${TEXT_CLASSES} text-foreground`}
           >
             <LayoutGroup>
               <AnimatePresence mode="popLayout">
