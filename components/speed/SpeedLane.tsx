@@ -4,70 +4,56 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./speed.module.css";
 import { SEPARATOR, SPEED, WORDS } from "./useSpeedProof";
 
-/* Tokens in one copy of the loop: the words + the seam separator. */
+/* One copy of the loop = the words + the seam separator. */
 const TOKENS = [...WORDS, SEPARATOR];
 const PER_COPY = TOKENS.length;
 
-/** Baked, static per-token baseline arch (index-based sine, integer cycles →
-    tiles seamlessly across the -50% loop and both copies). */
+/** Baked, static per-token baseline arch (fast lane only). Index-based sine,
+    integer cycles → tiles seamlessly across the -50% loop and both copies. */
 function archY(i: number, amp: number, cycles: number) {
+  if (amp === 0) return 0;
   return amp * Math.sin((2 * Math.PI * cycles * i) / PER_COPY);
 }
 
-function Copy({
-  variant,
-  amp,
-  cycles,
-}: {
-  variant: "slow" | "fast";
-  amp: number;
-  cycles: number;
-}) {
+function Copy({ variant }: { variant: "slow" | "fast" }) {
+  const amp = variant === "fast" ? SPEED.fastArchAmp : 0;
+  const cycles = SPEED.fastArchCycles;
   return (
     <div className={styles.copy} aria-hidden="true">
-      {TOKENS.map((tok, i) => {
-        const isSep = tok === SEPARATOR;
-        const color = isSep
-          ? variant === "fast"
-            ? SPEED.colors[i % SPEED.colors.length]
-            : "#c3c7d1"
-          : variant === "fast"
-            ? SPEED.colors[i % SPEED.colors.length]
-            : SPEED.slowColor;
-        return (
-          <span
-            key={i}
-            className={isSep ? styles.sep : styles.token}
-            style={{ transform: `translateY(${archY(i, amp, cycles).toFixed(2)}px)`, color }}
-          >
-            {tok}
-          </span>
-        );
-      })}
+      {TOKENS.map((tok, i) => (
+        <span
+          key={i}
+          className={tok === SEPARATOR ? styles.sep : styles.token}
+          style={{ transform: `translateY(${archY(i, amp, cycles).toFixed(2)}px)` }}
+        >
+          {tok}
+        </span>
+      ))}
     </div>
   );
 }
 
 /**
- * One speed lane: a rounded card whose sentence marquees endlessly. Motion is
- * a single CSS `translateX(0 → -50%)` on the track over two identical copies —
- * seamless, compositor-driven, crisp (only the track translates; glyphs never
- * blur/squash). The animation is paused while off screen (zero CPU). Under
- * reduced motion the sentence is rendered once, flat and readable.
+ * One speed lane. The sentence marquees endlessly LEFT-TO-RIGHT via a single
+ * CSS `translateX(-50% → 0)` over two identical copies — seamless, compositor-
+ * driven, crisp (only the track translates; glyphs never blur/squash). Paused
+ * off screen (zero CPU). Under reduced motion the sentence is rendered once,
+ * flat and readable.
+ *
+ * `variant` drives everything visual: light card + straight ink crawl (slow)
+ * vs deep-navy card + arced white rip (fast).
  */
 export function SpeedLane({
   variant,
-  label,
+  eyebrow,
+  metric,
   durationSec,
-  amp,
-  cycles,
   reduced,
 }: {
   variant: "slow" | "fast";
-  label: string;
+  eyebrow: string;
+  metric: string;
   durationSec: number;
-  amp: number;
-  cycles: number;
   reduced: boolean;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -77,38 +63,41 @@ export function SpeedLane({
     if (reduced) return;
     const el = cardRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => setRunning(e.isIntersecting),
-      { threshold: 0 },
-    );
+    const io = new IntersectionObserver(([e]) => setRunning(e.isIntersecting), {
+      threshold: 0,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [reduced]);
 
   const cardClass = `${styles.card} ${variant === "fast" ? styles.cardFast : styles.cardSlow}`;
+  // Font family / size / colour live on the viewport so both the animated
+  // track and the static fallback inherit them; `.track` is animation-only.
+  const viewportClass = `${styles.viewport} ${variant === "fast" ? styles.viewportFast : styles.viewportSlow}`;
 
   return (
     <div ref={cardRef} className={cardClass}>
-      <span className={styles.label}>{label}</span>
+      <div className={styles.label}>
+        <span className={styles.eyebrow}>{eyebrow}</span>
+        <span className={styles.metric}>{metric}</span>
+      </div>
+
       {reduced ? (
-        <div className={`${styles.viewport} ${styles.viewportStatic}`}>
-          <p className={styles.staticText} style={{ color: SPEED.inkColor }}>
-            {WORDS.join(" ")}
-          </p>
+        <div className={viewportClass}>
+          <p className={styles.staticText}>{WORDS.join(" ")}</p>
         </div>
       ) : (
-        <div className={styles.viewport}>
+        <div className={viewportClass}>
           <div
-            className={`${styles.track} ${variant === "fast" ? styles.trackFast : styles.trackSlow}`}
+            className={styles.track}
             style={{
               animationDuration: `${durationSec}s`,
               animationPlayState: running ? "running" : "paused",
             }}
           >
-            <Copy variant={variant} amp={amp} cycles={cycles} />
-            <Copy variant={variant} amp={amp} cycles={cycles} />
+            <Copy variant={variant} />
+            <Copy variant={variant} />
           </div>
-          {variant === "fast" && <div className={styles.rip} aria-hidden="true" />}
         </div>
       )}
     </div>

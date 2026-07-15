@@ -3,11 +3,11 @@
 import { useSyncExternalStore } from "react";
 import { STRIKE_COLORS } from "@/components/hero/useHeroPerformance";
 
-/* ── The Speed Proof (v2): two side-by-side lanes of the SAME sentence in
-   constant, endless motion — slow in the typing lane (40 wpm), 5× faster in
-   the speaking lane (200 wpm), so the fast lane visibly laps the slow one.
-   No one-shot, no settled end state: it's alive whenever it's on screen.
-   Every timing/speed/geometry constant lives here for eye-tuning. ───────── */
+/* ── The Speed Proof (v3): two side-by-side lanes of the SAME sentence in
+   constant, endless left-to-right motion. The slow "typing" lane crawls in a
+   straight line; the wide dark "speaking" lane rips at light-speed along a
+   gentle arc. Clean and monochrome (the trio lives only in the 5× title).
+   Every speed/geometry constant lives here for eye-tuning. ──────────────── */
 
 /* The looping sentence — the same content runs in both lanes. No trailing
    period so the separator carries the loop seam cleanly. */
@@ -17,29 +17,21 @@ export const SEPARATOR = "•";
 export const WORDS = LOOP_SENTENCE.split(" ");
 
 export const SPEED = {
-  // seconds for the SLOW lane to travel one copy; fast lane = this ÷ ratio
-  loopSlowSec: 24,
-  speedRatio: 5, // speaking is exactly 5× the typing speed (the visible 5×)
+  // Seconds for one copy to traverse. Decoupled (NOT a literal 5×, which read
+  // as "same speed") — tuned so the fast lane clearly RIPS vs a slow crawl.
+  slowSec: 30, // the typing crawl
+  fastSec: 3, // the speaking rip — light-speed feel (fast but still legible)
 
-  // arch — the text's own baseline undulates (index-based sine, integer
-  // `cycles` so it tiles seamlessly across the -50% loop). Amp in px.
-  slowAmp: 5, // gentle, near-flat crawl
-  slowCycles: 1,
-  fastAmp: 15, // more character in the wide lane
-  fastCycles: 2,
-
-  // entry-rip (fast lane leading edge) + soft edge fades (both lanes)
-  ripBandPct: 22, // width of the leading-edge rip band, % of the card
-  edgeFadePx: 56, // soft fade at each end (hides the loop seam)
+  // Arch — fast lane only. Static per-token index-sine, integer cycles so it
+  // tiles the loop. Gentle so the visible window reads as one soft arc.
+  fastArchAmp: 20, // px
+  fastArchCycles: 1,
 
   // colour
-  colors: STRIKE_COLORS, // coral / violet / amber — reused, not redefined
-  inkColor: "#3f434e", // settled ink — matches the hero demo
-  slowColor: "#9aa0ad", // the plain grey "before" of the typing lane
+  colors: STRIKE_COLORS, // coral/violet/amber — 5× TITLE gradient only
+  inkColor: "#1d222f", // slow-lane label ink
+  mutedColor: "#5c6478", // slow-lane crawling text
 } as const;
-
-/** Fast lane duration (seconds) — the 5× differential. */
-export const loopFastSec = SPEED.loopSlowSec / SPEED.speedRatio;
 
 /* Reduced-motion, the hero's way: a media-query subscription (hydration-safe —
    server says false, the client snapshot corrects it before paint). */
