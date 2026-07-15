@@ -3,104 +3,43 @@
 import { useSyncExternalStore } from "react";
 import { STRIKE_COLORS } from "@/components/hero/useHeroPerformance";
 
-/* ── The Speed Proof: one sentence makes one left→right journey. It is typed
-   slowly on the left (~40 wpm) on a big lazy wave, then rips right (~200 wpm)
-   on a taut flat line with coloured speed-streaks, and lands as a clean,
-   readable receipt. Every timing/speed/geometry constant lives here so the
-   whole feel is tunable by eye. ─────────────────────────────────────────── */
+/* ── The Speed Proof (v2): two side-by-side lanes of the SAME sentence in
+   constant, endless motion — slow in the typing lane (40 wpm), 5× faster in
+   the speaking lane (200 wpm), so the fast lane visibly laps the slow one.
+   No one-shot, no settled end state: it's alive whenever it's on screen.
+   Every timing/speed/geometry constant lives here for eye-tuning. ───────── */
 
-/* The flying text AND its settled receipt — long enough (~15 tokens) that the
-   fast zone is a real rip, not four words. The em dash is its own token. */
-export const RUN_SENTENCE =
-  "Verby keeps up with every word you say — and writes it all down clean.";
-export const WORDS = RUN_SENTENCE.split(" ");
+/* The looping sentence — the same content runs in both lanes. No trailing
+   period so the separator carries the loop seam cleanly. */
+export const LOOP_SENTENCE =
+  "Verby keeps up with every word you say and writes it all down clean";
+export const SEPARATOR = "•";
+export const WORDS = LOOP_SENTENCE.split(" ");
 
 export const SPEED = {
-  // where the journey flips from typing to flight (fraction of the words)
-  transitionFrac: 0.3, // ~4 slow-typed on the left, ~11 flying on the right
+  // seconds for the SLOW lane to travel one copy; fast lane = this ÷ ratio
+  loopSlowSec: 24,
+  speedRatio: 5, // speaking is exactly 5× the typing speed (the visible 5×)
 
-  // birth cadence — the gap before each word is produced, slow → fast,
-  // smoothstepped around the transition so the left plods and the right rips.
-  gapSlowMs: 560,
-  gapFastMs: 140,
-  gapBand: 0.16, // smoothstep half-width around transitionFrac
-  initialDelayMs: 260, // beat before the first word types
-  tailMs: 320, // run tail after the last word launches
-  holdMs: 1800, // sit on the clean receipt before a re-entry can replay
+  // arch — the text's own baseline undulates (index-based sine, integer
+  // `cycles` so it tiles seamlessly across the -50% loop). Amp in px.
+  slowAmp: 5, // gentle, near-flat crawl
+  slowCycles: 1,
+  fastAmp: 15, // more character in the wide lane
+  fastCycles: 2,
 
-  // typing (slow words) — laborious, each letter distinct
-  charMs: 64,
-
-  // flight (fast words)
-  flyMs: 300, // how long a word takes to reach its slot
-  overshoot: 1.15, // easeOutBack strength — the snap-into-place
-
-  // the wave — the speedometer. Big & lazy on the left, taut on the right,
-  // and it flattens globally as the run accelerates (rope going taut).
-  waveAmpPx: 30, // max lift, far left
-  waveFreq: 2.3, // wave cycles across the track width
-  waveXDecay: 2.4, // amplitude envelope decay left→right (bigger = tauter right)
-  waveSettleExp: 1.7, // global flatten: g(t) = (1 - p)^exp
-  wavePhaseDriftHz: 0.16, // lazy undulation speed
-
-  // speed-streaks — only past the transition, intensifying rightward
-  streakMaxLenPx: 96,
-  streakAlpha: 0.55,
-
-  // pill waveform drive (0..1 energy)
-  energyTyping: 0.26,
-  energyPeak: 0.96,
-  energyExp: 1.5, // ramp shape typing→peak
+  // entry-rip (fast lane leading edge) + soft edge fades (both lanes)
+  ripBandPct: 22, // width of the leading-edge rip band, % of the card
+  edgeFadePx: 56, // soft fade at each end (hides the loop seam)
 
   // colour
   colors: STRIKE_COLORS, // coral / violet / amber — reused, not redefined
-  inkColor: "#3f434e", // settled / slow text — matches the hero demo ink
+  inkColor: "#3f434e", // settled ink — matches the hero demo
+  slowColor: "#9aa0ad", // the plain grey "before" of the typing lane
 } as const;
 
-export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
-
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/** Classic smoothstep on [e0, e1]. */
-export function smoothstep(e0: number, e1: number, x: number) {
-  const t = clamp01((x - e0) / (e1 - e0));
-  return t * t * (3 - 2 * t);
-}
-
-/** easeOutBack — a small overshoot then settle, for the flight's snap. */
-export function easeOutBack(x: number, s = SPEED.overshoot) {
-  const c1 = s;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-}
-
-/** First flying token index. */
-export const transitionIndex = () =>
-  Math.floor(SPEED.transitionFrac * WORDS.length);
-
-/** The per-word production gap, in ms, at normalised position u (0..1). */
-function gapAt(u: number) {
-  const s = smoothstep(
-    SPEED.transitionFrac - SPEED.gapBand,
-    SPEED.transitionFrac + SPEED.gapBand,
-    u,
-  );
-  return lerp(SPEED.gapSlowMs, SPEED.gapFastMs, s);
-}
-
-/** Precompute when each word is born (produced) and the total run length. */
-export function buildSchedule() {
-  const n = WORDS.length;
-  const bornAt: number[] = [];
-  let t = SPEED.initialDelayMs;
-  for (let i = 0; i < n; i++) {
-    bornAt.push(t);
-    const u = i / (n - 1); // gap that follows word i
-    t += gapAt(u);
-  }
-  const runMs = bornAt[n - 1] + SPEED.flyMs + SPEED.tailMs;
-  return { bornAt, runMs };
-}
+/** Fast lane duration (seconds) — the 5× differential. */
+export const loopFastSec = SPEED.loopSlowSec / SPEED.speedRatio;
 
 /* Reduced-motion, the hero's way: a media-query subscription (hydration-safe —
    server says false, the client snapshot corrects it before paint). */

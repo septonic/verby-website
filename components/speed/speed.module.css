@@ -1,85 +1,148 @@
-/* The speed track. Height writes and transforms are confined here so the rAF
-   loop never triggers layout work outside the line (mirrors pill.module.css). */
+/* Speed Proof v2 — two constant-motion lanes. All motion is one transform on
+   the track (compositor-driven); height/paint work is contained per card. */
 
-.line {
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* two identical copies → one copy width; the loop is seamless */
+    transform: translateX(-50%);
+  }
+}
+
+.card {
   position: relative;
-  width: 100%;
-  text-align: left;
-  white-space: nowrap;
-  /* font is set by the cqw utility on the element (matches the hero demo) */
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  min-height: clamp(9rem, 26vh, 15rem);
+  box-shadow: 0 10px 30px rgba(20, 40, 80, 0.06);
   contain: layout paint;
 }
 
-/* The undulating guide-path the words ride — faint, and it flattens on the
-   right (taut) and globally as the run accelerates. Overflow visible so the
-   wave crests aren't clipped by the line box. */
-.guide {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 0;
-}
-.guidePath {
-  stroke: rgba(60, 90, 160, 0.16); /* accent, low alpha */
-  stroke-width: 1.5;
-  stroke-linecap: round;
+.cardSlow {
+  background: #ffffff;
+  border: 1px solid rgba(29, 34, 47, 0.08);
 }
 
-/* Each word: absolutely positioned (set in JS) so per-frame transforms never
-   move a sibling. `will-change: transform` keeps it on its own layer. */
-.word {
-  display: inline-block;
-  color: #3f434e;
-  will-change: transform;
-  z-index: 1;
-}
-.wordText {
-  display: inline-block;
+/* The star: a soft trio/accent wash in our palette (no photo). Light enough
+   that the coral/violet/amber text stays crisp and readable on top. */
+.cardFast {
+  background:
+    linear-gradient(120deg, rgba(229, 87, 63, 0.05), rgba(124, 92, 240, 0.08) 52%, rgba(201, 148, 10, 0.05)),
+    linear-gradient(120deg, #fbf8ff, #f2f5ff);
+  border: 1px solid rgba(60, 90, 160, 0.16);
 }
 
-/* Speed-streaks — a comb of thin lines trailing to the LEFT of the word (it
-   moves right, they trail). Length scales with --v (0..1, set per frame while
-   flying); colour is the word's current colour (trio during flight). They
-   collapse to nothing once the word settles (--v → 0). */
-.streaks {
-  position: absolute;
-  right: 100%;
-  top: 50%;
-  transform: translateY(-50%);
+.label {
+  padding: clamp(0.7rem, 1.8vh, 1.1rem) clamp(1rem, 1.6vw, 1.4rem) 0;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5c6478;
+}
+.cardFast .label {
+  color: #3c5aa0;
+  font-weight: 600;
+}
+
+/* The scrolling window. A soft mask fades both ends, so words rise in and out
+   rather than hard-clipping — and it hides the loop seam. */
+.viewport {
+  position: relative;
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-right: 6px;
+  align-items: center;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 56px,
+    #000 calc(100% - 56px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 56px,
+    #000 calc(100% - 56px),
+    transparent 100%
+  );
+}
+.viewportStatic {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation-name: marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.trackSlow {
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 600;
+  font-size: clamp(0.9rem, 1.3vw, 1.2rem);
+}
+/* Speaking lane in the display serif — the flowing voice, arched and coloured. */
+.trackFast {
+  font-family: var(--font-averia), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 2.75rem);
+}
+
+.copy {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.token {
+  display: inline-block;
+  padding-right: 0.4em;
+}
+.sep {
+  display: inline-block;
+  padding: 0 0.5em;
+  opacity: 0.75;
+}
+
+/* Entry-rip: faint trio speed-lines at the fast lane's leading (right) edge,
+   densest at the entry and fading left — so words "rip in" as they arrive.
+   Purely decorative overlay; the glyphs themselves never distort. */
+.rip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 22%;
   pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    112deg,
+    rgba(229, 87, 63, 0.16) 0 2px,
+    transparent 2px 9px,
+    rgba(124, 92, 240, 0.16) 9px 11px,
+    transparent 11px 18px,
+    rgba(201, 148, 10, 0.16) 18px 20px,
+    transparent 20px 27px
+  );
+  -webkit-mask-image: linear-gradient(to left, #000, transparent);
+  mask-image: linear-gradient(to left, #000, transparent);
 }
-.streaks i {
-  display: block;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  margin-left: auto;
-  transition: none;
-}
-.streaks i:nth-child(1) {
-  width: calc(var(--v, 0) * 96px);
-  opacity: 0.6;
-}
-.streaks i:nth-child(2) {
-  width: calc(var(--v, 0) * 74px);
-  opacity: 0.46;
-}
-.streaks i:nth-child(3) {
-  width: calc(var(--v, 0) * 58px);
-  opacity: 0.36;
-}
-.streaks i:nth-child(4) {
-  width: calc(var(--v, 0) * 44px);
-  opacity: 0.28;
-}
-.streaks i:nth-child(5) {
-  width: calc(var(--v, 0) * 30px);
-  opacity: 0.2;
+
+/* Reduced-motion static fallback: the sentence once, flat and readable. */
+.staticText {
+  margin: 0;
+  padding: 0 clamp(1rem, 1.6vw, 1.4rem);
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+  text-align: left;
 }
