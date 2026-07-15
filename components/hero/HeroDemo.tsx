@@ -112,7 +112,7 @@ export function HeroDemo() {
             {REDUCED_FALLBACK_TEXT}
           </p>
         </div>
-        <div className="mt-28">
+        <div className="mt-[clamp(1.5rem,4vh,3rem)]">
           <Pill />
         </div>
       </div>
@@ -149,7 +149,7 @@ export function HeroDemo() {
           desktop: bottom-center of the screen, just above the Dock
           (app: src/main/notch-window.ts), under whatever you're writing. It
           now drops into the position the download button used to occupy. */}
-      <div className="mt-24">
+      <div className="mt-[clamp(1.5rem,4vh,3rem)]">
         <Pill energyTargetRef={energyTargetRef} recording={speaking} />
       </div>
     </div>

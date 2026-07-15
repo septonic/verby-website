@@ -46,7 +46,10 @@ body {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 600px;
+  /* Scales with the viewport so clean white always begins in the lower area
+     where the demo + pill sit — on short screens the sky shrinks, on tall
+     screens it grows, keeping the demo off the clouds at every height. */
+  height: clamp(280px, 46vh, 540px);
   z-index: 0;
   pointer-events: none;
   background:
