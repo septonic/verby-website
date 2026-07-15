@@ -52,7 +52,7 @@ export function SpeedProof() {
         />
         <SpeedLane
           variant="fast"
-          eyebrow="Speaking"
+          eyebrow="With Verby"
           metric="200 wpm"
           durationSec={SPEED.fastSec}
           reduced={reduced}

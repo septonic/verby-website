@@ -9,23 +9,18 @@ import { STRIKE_COLORS } from "@/components/hero/useHeroPerformance";
    gentle arc. Clean and monochrome (the trio lives only in the 5× title).
    Every speed/geometry constant lives here for eye-tuning. ──────────────── */
 
-/* The looping sentence — the same content runs in both lanes. No trailing
-   period so the separator carries the loop seam cleanly. */
+/* The looping passage — a long, poem-like run that plays over and over in both
+   lanes (same content; the fast lane just laps the slow one). Long enough that
+   you're not watching the same short phrase repeat. */
 export const LOOP_SENTENCE =
-  "Verby keeps up with every word you say and writes it all down clean";
-export const SEPARATOR = "•";
+  "Your mind moves in whole sentences while your hands crawl letter by letter, so the thought escapes before you can catch it, until you simply speak, and every word arrives on the page at once, polished and clean and entirely your own";
 export const WORDS = LOOP_SENTENCE.split(" ");
 
 export const SPEED = {
-  // Seconds for one copy to traverse. Decoupled (NOT a literal 5×, which read
-  // as "same speed") — tuned so the fast lane clearly RIPS vs a slow crawl.
-  slowSec: 30, // the typing crawl
-  fastSec: 3, // the speaking rip — light-speed feel (fast but still legible)
-
-  // Arch — fast lane only. Static per-token index-sine, integer cycles so it
-  // tiles the loop. Gentle so the visible window reads as one soft arc.
-  fastArchAmp: 20, // px
-  fastArchCycles: 1,
+  // Seconds for one copy to traverse. Decoupled so the gap is unmistakable:
+  // slow crawl vs a genuine rip. Both straight lines, same text size.
+  slowSec: 64, // the typing crawl (~40 wpm feel over the long passage)
+  fastSec: 3, // the "with Verby" rip — much faster (lower = faster)
 
   // colour
   colors: STRIKE_COLORS, // coral/violet/amber — 5× TITLE gradient only

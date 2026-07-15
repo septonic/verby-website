@@ -90,7 +90,7 @@
 .viewportFast {
   font-family: var(--font-averia), Georgia, serif;
   font-weight: 400;
-  font-size: clamp(1.6rem, 2.8vw, 3rem);
+  font-size: clamp(1rem, 1.5vw, 1.5rem); /* same size as the slow lane */
   color: #ffffff;
 }
 
@@ -106,15 +106,11 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
+  padding-right: 3em; /* the gap before the passage repeats (replaces the dots) */
 }
 .token {
   display: inline-block;
   padding-right: 0.4em;
-}
-.sep {
-  display: inline-block;
-  padding: 0 0.55em;
-  opacity: 0.55;
 }
 
 /* Reduced-motion static fallback: the sentence once, flat and readable. */

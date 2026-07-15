@@ -2,30 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./speed.module.css";
-import { SEPARATOR, SPEED, WORDS } from "./useSpeedProof";
+import { WORDS } from "./useSpeedProof";
 
-/* One copy of the loop = the words + the seam separator. */
-const TOKENS = [...WORDS, SEPARATOR];
-const PER_COPY = TOKENS.length;
-
-/** Baked, static per-token baseline arch (fast lane only). Index-based sine,
-    integer cycles → tiles seamlessly across the -50% loop and both copies. */
-function archY(i: number, amp: number, cycles: number) {
-  if (amp === 0) return 0;
-  return amp * Math.sin((2 * Math.PI * cycles * i) / PER_COPY);
-}
-
-function Copy({ variant }: { variant: "slow" | "fast" }) {
-  const amp = variant === "fast" ? SPEED.fastArchAmp : 0;
-  const cycles = SPEED.fastArchCycles;
+/* One copy of the loop = the words, on a straight line. A trailing gap (CSS)
+   separates each repeat — no dots. */
+function Copy() {
   return (
     <div className={styles.copy} aria-hidden="true">
-      {TOKENS.map((tok, i) => (
-        <span
-          key={i}
-          className={tok === SEPARATOR ? styles.sep : styles.token}
-          style={{ transform: `translateY(${archY(i, amp, cycles).toFixed(2)}px)` }}
-        >
+      {WORDS.map((tok, i) => (
+        <span key={i} className={styles.token}>
           {tok}
         </span>
       ))}
@@ -95,8 +80,8 @@ export function SpeedLane({
               animationPlayState: running ? "running" : "paused",
             }}
           >
-            <Copy variant={variant} />
-            <Copy variant={variant} />
+            <Copy />
+            <Copy />
           </div>
         </div>
       )}
