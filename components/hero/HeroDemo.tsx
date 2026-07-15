@@ -73,21 +73,52 @@ function Caret({ solid }: { solid: boolean }) {
 }
 
 const TEXT_CLASSES =
-  "flex max-w-xl flex-wrap content-start items-baseline justify-center gap-x-[0.32em] gap-y-1.5 text-xl font-medium leading-snug sm:text-2xl";
+  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 text-lg font-normal leading-relaxed sm:text-xl";
+
+/* The composer card: a minimal, native-feeling text input the demo "types
+   into" — visual frame only, nothing functional. The send button strip is
+   reserved by pb-14 so no line ever collides with it. */
+function Composer({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative w-full max-w-xl rounded-2xl border border-black/10 bg-white px-5 pt-4 pb-14 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(22,52,92,0.08)]">
+      {children}
+      {/* Send button — decorative. */}
+      <div
+        aria-hidden="true"
+        className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-accent"
+      >
+        <svg
+          viewBox="0 0 16 16"
+          className="h-4 w-4 text-white"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+        </svg>
+      </div>
+    </div>
+  );
+}
 
 export function HeroDemo() {
   const { words, speaking, lineKey, reduced, energyTargetRef } =
     useHeroPerformance();
 
   if (reduced) {
-    // Static fallback: the clean sentence, the pill at rest. Plain text
-    // (not gap-spaced spans) so screen readers get real word boundaries.
+    // Static fallback: the clean sentence in the composer, the pill at rest.
+    // Plain text (not gap-spaced spans) so screen readers get real word
+    // boundaries.
     return (
       <div className="flex flex-col items-center">
-        <p className="mx-auto min-h-[8.5rem] max-w-xl text-center text-xl font-medium leading-snug text-foreground sm:text-2xl">
-          {words.map((w) => w.text).join(" ")}
-        </p>
-        <div className="mt-9">
+        <Composer>
+          <p className="min-h-[9.75rem] text-lg font-normal leading-relaxed text-foreground sm:text-xl">
+            {words.map((w) => w.text).join(" ")}
+          </p>
+        </Composer>
+        <div className="mt-8">
           <Pill />
         </div>
       </div>
@@ -99,31 +130,33 @@ export function HeroDemo() {
       <p className="sr-only">
         Speak with filler words and stumbles — Verby types the clean sentence.
       </p>
-      <div
-        aria-hidden="true"
-        className="flex min-h-[8.5rem] w-full items-start justify-center"
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={lineKey}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className={`${TEXT_CLASSES} text-foreground`}
-          >
-            <LayoutGroup>
-              <AnimatePresence mode="popLayout">
-                {words.map((w) => (
-                  <Word key={w.id} w={w} />
-                ))}
-              </AnimatePresence>
-              <Caret solid={speaking} />
-            </LayoutGroup>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div className="mt-9">
+      <Composer>
+        <div aria-hidden="true" className="min-h-[9.75rem]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={lineKey}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className={`${TEXT_CLASSES} text-foreground`}
+            >
+              <LayoutGroup>
+                <AnimatePresence mode="popLayout">
+                  {words.map((w) => (
+                    <Word key={w.id} w={w} />
+                  ))}
+                </AnimatePresence>
+                <Caret solid={speaking} />
+              </LayoutGroup>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </Composer>
+      {/* The pill sits beneath the composer — echoing where it really lives
+          on a desktop: bottom-center of the screen, just above the Dock
+          (app: src/main/notch-window.ts), under whatever you're writing. */}
+      <div className="mt-8">
         <Pill energyTargetRef={energyTargetRef} />
       </div>
     </div>
