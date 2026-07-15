@@ -3,25 +3,37 @@
 import { useEffect, useRef, useState } from "react";
 
 /* ── Every rhythm constant in one place — tune the feel by eye here. ──────
-   NOTE: these are inferred, not measured from Wispr Flow; the char cadence,
-   correction hold, and spring feel are the #1 things to adjust after
-   watching the loop. */
+   Deliberately slow: the viewer must have time to READ each mistake before
+   it's struck and removed — that beat is the whole point. */
 export const TIMING = {
-  charMs: 32, // per-character typing cadence
-  charJitterMs: 8, // ± human wobble per char
-  wordGapMs: 70, // extra beat between words
+  // typing — human-watchable
+  charMs: 65, // per-character typing cadence (~15 cps)
+  charJitterMs: 22, // ± human wobble per char
+  wordGapMs: 140, // extra beat between words
   lookaheadTokens: 2, // tokens typed past a mistake before its fix fires
-  holdBeforeStrikeMs: 140, // beat between fix firing and the line drawing
-  strikeDrawMs: 180, // the cross-out drawing itself
-  strikeStaggerMs: 70, // per-word offset when a group is struck
-  strikeLingerMs: 240, // struck word lingers before the pop
-  breathMs: 250, // micro-pause in typing while a fix lands
-  initialDelayMs: 600,
-  lineFadeInDelayMs: 250,
-  lineEndHoldMs: 1700, // sit with the clean sentence
-  betweenLinesMs: 550,
-  lineEndCorrectionGapMs: 420, // spacing when several fixes fire at line end
-  energy: { typing: 0.85, breath: 0.15 }, // pill waveform drive
+  // corrections
+  holdBeforeStrikeMs: 260, // beat between fix firing and the line drawing
+  strikeDrawMs: 450, // the cross-out drawing itself
+  strikeStaggerMs: 120, // per-word offset when a group is struck
+  strikeLingerMs: 1000, // struck word sits READABLE before the pop
+  exitPopMs: 280, // the pop-vanish itself — render reads this too
+  exitSettleMs: 120, // buffer after the pop before a replacement mounts
+  replaceEnterMs: 260, // let the replacement's spring-in read
+  breathMs: 420, // micro-pause in typing while a fix lands
+  // line rhythm
+  initialDelayMs: 800,
+  lineFadeInDelayMs: 300,
+  lineEndHoldMs: 2600, // sit with the clean sentence
+  betweenLinesMs: 700,
+  lineEndCorrectionGapMs: 700, // spacing when several fixes fire at line end
+  // bullet beat
+  bulletHoldBeforeMs: 700, // sit with the clean ramble before formatting
+  dropFadeMs: 300, // connectives fade (no strike) as formatting begins
+  bulletStaggerMs: 420, // one item flies to its row at a time
+  bulletDotDelayMs: 120, // dot springs in just after its row lands
+  bulletEndHoldMs: 3200, // sit with the finished list
+  // pill waveform drive
+  energy: { typing: 0.85, breath: 0.18 },
 } as const;
 
 /* Cross-out palette — coral / violet / amber, deepened to hold contrast on
@@ -41,11 +53,15 @@ export type TokenSpec = {
 export type WordState = {
   id: string;
   text: string;
-  status: "typing" | "done" | "struck";
+  status: "done" | "struck";
   strikeColor?: string;
   strikeDelayMs?: number;
   entering?: boolean; // replacement word — springs into the slot
 };
+
+/** The word currently being typed — kept OUT of `words` so per-character
+    updates never touch a layout-animated element. */
+export type ActiveWord = { id: string; text: string };
 
 /* ── The three spoken lines. General first; the coding angle plays last. ── */
 const LINES: TokenSpec[][] = [
@@ -175,6 +191,7 @@ const tokenIdxOf = (id: string) => parseInt(id.split("-")[1], 10);
 
 export function useHeroPerformance() {
   const [words, setWords] = useState<WordState[]>([]);
+  const [activeWord, setActiveWord] = useState<ActiveWord | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [lineKey, setLineKey] = useState(0);
   const [reduced, setReduced] = useState(false);
@@ -206,6 +223,8 @@ export function useHeroPerformance() {
 
     const jitter = () => (Math.random() * 2 - 1) * T.charJitterMs;
 
+    /* Char-by-char into `activeWord` ONLY — committed words never re-render
+       per keystroke, so nothing layout-animated moves while letters land. */
     async function typeToken(tok: TokenSpec, ti: number, li: number) {
       const id = `${li}-${ti}`;
       const chars = [...tok.text];
@@ -218,16 +237,11 @@ export function useHeroPerformance() {
         if (ci > 0) await sleep(T.charMs + jitter());
         if (!alive) return;
         energyTargetRef.current = T.energy.typing;
-        const text = chars.slice(0, ci + 1).join("");
-        setWords((ws) =>
-          ci === 0
-            ? [...ws, { id, text, status: "typing" }]
-            : ws.map((w) => (w.id === id ? { ...w, text } : w)),
-        );
+        setActiveWord({ id, text: chars.slice(0, ci + 1).join("") });
       }
-      setWords((ws) =>
-        ws.map((w) => (w.id === id ? { ...w, status: "done" } : w)),
-      );
+      // One discrete commit: the finished word joins the layout flow.
+      setActiveWord(null);
+      setWords((ws) => [...ws, { id, text: tok.text, status: "done" }]);
       await sleep(T.wordGapMs + jitter());
     }
 
@@ -300,6 +314,7 @@ export function useHeroPerformance() {
       playCount++;
       setLineKey(playCount);
       setWords([]);
+      setActiveWord(null);
       await sleep(T.lineFadeInDelayMs);
       if (!alive) return;
 
@@ -354,5 +369,5 @@ export function useHeroPerformance() {
     };
   }, []);
 
-  return { words, speaking, lineKey, reduced, energyTargetRef };
+  return { words, activeWord, speaking, lineKey, reduced, energyTargetRef };
 }

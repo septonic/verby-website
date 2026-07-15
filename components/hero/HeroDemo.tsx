@@ -17,6 +17,7 @@ const Word = memo(function Word({ w }: { w: WordState }) {
   return (
     <motion.span
       layout
+      layoutId={w.id}
       initial={w.entering ? { opacity: 0, scale: 0.6, y: 6 } : false}
       animate={{
         opacity: 1,
@@ -25,10 +26,15 @@ const Word = memo(function Word({ w }: { w: WordState }) {
         color: struck ? "#9a9ca3" : "#1d222f", // struck words dim to grey; live text is app ink
       }}
       exit={{
-        // pop, then vanish — siblings spring closed via popLayout
+        // pop, then vanish — siblings spring closed via popLayout.
+        // Duration comes from TIMING so the engine's waits can't drift.
         opacity: [1, 1, 0],
         scale: [1, 1.12, 0.4],
-        transition: { duration: 0.28, times: [0, 0.35, 1], ease: "easeIn" },
+        transition: {
+          duration: TIMING.exitPopMs / 1000,
+          times: [0, 0.35, 1],
+          ease: "easeIn",
+        },
       }}
       transition={{
         ...spring,
@@ -56,19 +62,32 @@ const Word = memo(function Word({ w }: { w: WordState }) {
   );
 });
 
-/* Solid while "speaking" (editor idiom: the caret doesn't blink mid-type),
-   blinking during holds — it's the eye's anchor through the whole take. */
-function Caret({ solid }: { solid: boolean }) {
+/* The tail: the word currently being typed + the caret, as ONE plain span
+   (no motion, no layout) so characters appear discretely and the caret
+   moves the instant a letter lands.
+
+   Baseline math: the zero-width space guarantees the flex item always has a
+   real TEXT baseline (an empty inline-block's baseline is its bottom edge —
+   the old ride-high bug). The caret itself is an inline-block pinned to the
+   line box via vertical-align:text-bottom, so it never joins baseline
+   alignment at all. whitespace-nowrap glues text + caret into one wrapping
+   unit — the caret can never drop onto its own line mid-word.
+
+   Caret is solid while "speaking" (editor idiom: no blink mid-type),
+   blinking during holds — the eye's anchor through the whole take. */
+function Tail({ text, solid }: { text: string; solid: boolean }) {
   return (
-    <motion.span
-      layout
-      transition={spring}
-      aria-hidden="true"
-      style={{ height: "1.15em" }}
-      className={`inline-block w-[3px] rounded-[1px] bg-accent ${
-        solid ? "" : "caret-blink"
-      }`}
-    />
+    <span className="whitespace-nowrap">
+      {text}
+      {"​"}
+      <span
+        aria-hidden="true"
+        style={{ height: "1.15em", verticalAlign: "text-bottom" }}
+        className={`ml-px inline-block w-[2px] rounded-[1px] bg-accent ${
+          solid ? "" : "caret-blink"
+        }`}
+      />
+    </span>
   );
 }
 
@@ -104,7 +123,7 @@ function Composer({ children }: { children: React.ReactNode }) {
 }
 
 export function HeroDemo() {
-  const { words, speaking, lineKey, reduced, energyTargetRef } =
+  const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
     useHeroPerformance();
 
   if (reduced) {
@@ -147,7 +166,7 @@ export function HeroDemo() {
                     <Word key={w.id} w={w} />
                   ))}
                 </AnimatePresence>
-                <Caret solid={speaking} />
+                <Tail text={activeWord?.text ?? ""} solid={speaking} />
               </LayoutGroup>
             </motion.div>
           </AnimatePresence>
