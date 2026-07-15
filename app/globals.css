@@ -37,6 +37,25 @@ body {
   font-family: var(--font-geist-sans), -apple-system, sans-serif;
 }
 
+/* The sky wash — the app's own home-view backdrop (ui/sky.jpg), brought onto
+   the site so the two feel like one product. A top band that fades DOWN into
+   the page's light ground before the typed demo begins (mirroring the app's
+   .home-skywash). The blue radial deepens the sky behind the headline; the
+   bottom mask dissolves the photo into the cool-white ground. */
+.skywash {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 600px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 55% at 50% 24%, rgba(40, 82, 142, 0.32), transparent 72%),
+    url("/sky.jpg") center 30% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
+}
+
 ::selection {
   background: var(--accent);
   color: #ffffff;
