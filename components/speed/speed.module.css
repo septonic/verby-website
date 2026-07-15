@@ -1,0 +1,85 @@
+/* The speed track. Height writes and transforms are confined here so the rAF
+   loop never triggers layout work outside the line (mirrors pill.module.css). */
+
+.line {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  /* font is set by the cqw utility on the element (matches the hero demo) */
+  contain: layout paint;
+}
+
+/* The undulating guide-path the words ride — faint, and it flattens on the
+   right (taut) and globally as the run accelerates. Overflow visible so the
+   wave crests aren't clipped by the line box. */
+.guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.guidePath {
+  stroke: rgba(60, 90, 160, 0.16); /* accent, low alpha */
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* Each word: absolutely positioned (set in JS) so per-frame transforms never
+   move a sibling. `will-change: transform` keeps it on its own layer. */
+.word {
+  display: inline-block;
+  color: #3f434e;
+  will-change: transform;
+  z-index: 1;
+}
+.wordText {
+  display: inline-block;
+}
+
+/* Speed-streaks — a comb of thin lines trailing to the LEFT of the word (it
+   moves right, they trail). Length scales with --v (0..1, set per frame while
+   flying); colour is the word's current colour (trio during flight). They
+   collapse to nothing once the word settles (--v → 0). */
+.streaks {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-right: 6px;
+  pointer-events: none;
+}
+.streaks i {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  margin-left: auto;
+  transition: none;
+}
+.streaks i:nth-child(1) {
+  width: calc(var(--v, 0) * 96px);
+  opacity: 0.6;
+}
+.streaks i:nth-child(2) {
+  width: calc(var(--v, 0) * 74px);
+  opacity: 0.46;
+}
+.streaks i:nth-child(3) {
+  width: calc(var(--v, 0) * 58px);
+  opacity: 0.36;
+}
+.streaks i:nth-child(4) {
+  width: calc(var(--v, 0) * 44px);
+  opacity: 0.28;
+}
+.streaks i:nth-child(5) {
+  width: calc(var(--v, 0) * 30px);
+  opacity: 0.2;
+}
