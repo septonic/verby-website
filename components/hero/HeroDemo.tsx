@@ -96,7 +96,7 @@ function Tail({ text, solid }: { text: string; solid: boolean }) {
    re-centers or jumps as the line fills. The min-height holds the vertical
    position steady across the three lines. */
 const TEXT_CLASSES =
-  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 text-lg font-medium leading-relaxed text-foreground sm:text-xl";
+  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 font-mono text-xl font-bold leading-relaxed text-foreground sm:text-2xl";
 
 export function HeroDemo() {
   const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
@@ -107,7 +107,7 @@ export function HeroDemo() {
     // gap-spaced spans) so screen readers get real word boundaries.
     return (
       <div className="flex flex-col items-center">
-        <p className="mx-auto min-h-[7.5rem] w-full max-w-xl text-left text-lg font-medium leading-relaxed text-foreground sm:text-xl">
+        <p className="mx-auto min-h-[9rem] w-full max-w-2xl text-left font-mono text-xl font-bold leading-relaxed text-foreground sm:text-2xl">
           {REDUCED_FALLBACK_TEXT}
         </p>
         <div className="mt-24">
@@ -124,7 +124,7 @@ export function HeroDemo() {
       </p>
       <div
         aria-hidden="true"
-        className="mx-auto min-h-[7.5rem] w-full max-w-xl text-left"
+        className="mx-auto min-h-[9rem] w-full max-w-2xl text-left"
       >
         <AnimatePresence mode="wait">
           <motion.div
