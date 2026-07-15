@@ -10,7 +10,10 @@ export function Hero() {
         <span className="text-accent">your voice.</span>
       </h1>
 
-      <p className="mx-auto mt-8 max-w-md text-lg font-medium text-muted sm:text-xl">
+      {/* White over the sky. Plain white maxes at ~1.3:1 contrast on this
+          bright sky, so a dedicated dark shadow — a tight crisp edge plus a
+          soft halo — carries the legibility (the shadow, not the background). */}
+      <p className="mx-auto mt-8 max-w-md text-lg font-medium text-white [text-shadow:0_1px_1px_rgba(10,22,50,0.85),0_1px_4px_rgba(10,22,50,0.6),0_2px_12px_rgba(10,22,50,0.4)] sm:text-xl">
         Speak naturally. Verby writes it clean.
       </p>
 
