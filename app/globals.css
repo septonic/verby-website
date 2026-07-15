@@ -56,6 +56,16 @@ body {
   mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
 }
 
+/* The typed-demo fit box. The demo is ONE non-wrapping line whose font-size
+   scales with this box's width (cqw), so words only ever slide sideways —
+   a wrap boundary can never be crossed, which is what made corrections
+   paint over each other. container-type makes cqw resolve against this box. */
+.demo-fit {
+  container-type: inline-size;
+  width: min(94vw, 1040px);
+  margin-inline: auto;
+}
+
 ::selection {
   background: var(--accent);
   color: #ffffff;

@@ -17,7 +17,6 @@ const Word = memo(function Word({ w }: { w: WordState }) {
   const struck = w.status === "struck";
   return (
     <motion.span
-      layout
       initial={w.entering ? { opacity: 0, scale: 0.6, y: 6 } : false}
       animate={{
         opacity: 1,
@@ -91,12 +90,13 @@ function Tail({ text, solid }: { text: string; solid: boolean }) {
   );
 }
 
-/* Left-aligned, fixed-width column — no frame. Typing grows rightward from a
-   fixed left edge and the block is centered on the page, so nothing
-   re-centers or jumps as the line fills. The min-height holds the vertical
-   position steady across the three lines. */
+/* One non-wrapping line, left-aligned. Typing grows rightward from a fixed
+   left edge inside the centered .demo-fit box; the font-size scales with the
+   box width (cqw, clamped) so the widest line always fits on ONE line at every
+   viewport. Single line ⇒ words only ever slide sideways during a correction,
+   never across a wrap boundary — so they can never paint over each other. */
 const TEXT_CLASSES =
-  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 font-mono text-xl font-bold leading-relaxed text-foreground sm:text-2xl";
+  "flex flex-nowrap items-baseline justify-start gap-x-[0.32em] whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-foreground";
 
 export function HeroDemo() {
   const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
@@ -107,9 +107,11 @@ export function HeroDemo() {
     // gap-spaced spans) so screen readers get real word boundaries.
     return (
       <div className="flex flex-col items-center">
-        <p className="mx-auto min-h-[9rem] w-full max-w-2xl text-left font-mono text-xl font-bold leading-relaxed text-foreground sm:text-2xl">
-          {REDUCED_FALLBACK_TEXT}
-        </p>
+        <div className="demo-fit text-left">
+          <p className="whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-foreground">
+            {REDUCED_FALLBACK_TEXT}
+          </p>
+        </div>
         <div className="mt-28">
           <Pill />
         </div>
@@ -122,10 +124,7 @@ export function HeroDemo() {
       <p className="sr-only">
         Speak with filler words and stumbles — Verby types the clean sentence.
       </p>
-      <div
-        aria-hidden="true"
-        className="mx-auto min-h-[9rem] w-full max-w-2xl text-left"
-      >
+      <div aria-hidden="true" className="demo-fit text-left">
         <AnimatePresence mode="wait">
           <motion.div
             key={lineKey}
@@ -136,7 +135,7 @@ export function HeroDemo() {
             className={TEXT_CLASSES}
           >
             <LayoutGroup>
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence mode="sync">
                 {words.map((w) => (
                   <Word key={w.id} w={w} />
                 ))}
