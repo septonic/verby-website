@@ -96,7 +96,7 @@ function Tail({ text, solid }: { text: string; solid: boolean }) {
    re-centers or jumps as the line fills. The min-height holds the vertical
    position steady across the three lines. */
 const TEXT_CLASSES =
-  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 text-lg font-normal leading-relaxed text-foreground sm:text-xl";
+  "flex flex-wrap content-start items-baseline justify-start gap-x-[0.32em] gap-y-1.5 text-lg font-medium leading-relaxed text-foreground sm:text-xl";
 
 export function HeroDemo() {
   const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
@@ -107,10 +107,10 @@ export function HeroDemo() {
     // gap-spaced spans) so screen readers get real word boundaries.
     return (
       <div className="flex flex-col items-center">
-        <p className="mx-auto min-h-[7.5rem] w-full max-w-xl text-left text-lg font-normal leading-relaxed text-foreground sm:text-xl">
+        <p className="mx-auto min-h-[7.5rem] w-full max-w-xl text-left text-lg font-medium leading-relaxed text-foreground sm:text-xl">
           {REDUCED_FALLBACK_TEXT}
         </p>
-        <div className="mt-9">
+        <div className="mt-16">
           <Pill />
         </div>
       </div>
@@ -148,8 +148,9 @@ export function HeroDemo() {
       </div>
       {/* The pill sits beneath the demo — echoing where it really lives on a
           desktop: bottom-center of the screen, just above the Dock
-          (app: src/main/notch-window.ts), under whatever you're writing. */}
-      <div className="mt-9">
+          (app: src/main/notch-window.ts), under whatever you're writing. It
+          now drops into the position the download button used to occupy. */}
+      <div className="mt-16">
         <Pill energyTargetRef={energyTargetRef} recording={speaking} />
       </div>
     </div>
