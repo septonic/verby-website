@@ -2,7 +2,7 @@ import { HeroDemo } from "./HeroDemo";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden px-6 pt-16 pb-28 text-center sm:pt-24">
+    <section className="relative overflow-hidden px-6 pt-10 pb-16 text-center sm:pt-14">
       {/* Headline sits over the sky: the lead is white with a soft blue glow
           (the app's own home-view treatment), the payoff stays slate-blue. */}
       <h1 className="mx-auto max-w-3xl font-serif text-5xl font-normal leading-[1.08] tracking-[-0.01em] [filter:drop-shadow(0_2px_14px_rgba(22,52,92,0.42))] sm:text-6xl md:text-7xl">
@@ -22,7 +22,7 @@ export function Hero() {
           (bottom-center, above the Dock). The pill now carries the bottom of
           the hero; there is no separate download button here (the nav CTA is
           the single one). */}
-      <div className="mx-auto mt-32 max-w-2xl">
+      <div className="mx-auto mt-64 max-w-2xl">
         <HeroDemo />
       </div>
     </section>

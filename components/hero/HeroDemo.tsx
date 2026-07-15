@@ -110,7 +110,7 @@ export function HeroDemo() {
         <p className="mx-auto min-h-[9rem] w-full max-w-2xl text-left font-mono text-xl font-bold leading-relaxed text-foreground sm:text-2xl">
           {REDUCED_FALLBACK_TEXT}
         </p>
-        <div className="mt-24">
+        <div className="mt-28">
           <Pill />
         </div>
       </div>
