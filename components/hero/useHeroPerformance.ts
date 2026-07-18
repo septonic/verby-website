@@ -8,26 +8,28 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
    perceived slowness of the earlier cut lived in the linger + end-holds
    (not the char cadence), so those take the deepest trims. */
 export const TIMING = {
-  // typing — brisk (~205 wpm feel), each letter still distinct
-  charMs: 46, // per-character typing cadence
-  charJitterMs: 16, // ± human wobble per char
-  wordGapMs: 90, // extra beat between words
+  // typing — brisk (~215 wpm feel), each letter still distinct. Durations were
+  // trimmed 12.5% then eased back 5% (×0.875 ÷ 0.95 ≈ 0.921 of the original
+  // cut), every ratio intact — a touch quicker than the old baseline.
+  charMs: 41, // per-character typing cadence
+  charJitterMs: 14, // ± human wobble per char
+  wordGapMs: 79, // extra beat between words
   lookaheadTokens: 2, // tokens typed past a mistake before its fix fires
   // corrections
-  holdBeforeStrikeMs: 180, // beat between fix firing and the line drawing
-  strikeDrawMs: 300, // the cross-out drawing itself
-  strikeStaggerMs: 90, // per-word offset when a group is struck
-  strikeLingerMs: 620, // struck word sits READABLE before the pop
-  exitPopMs: 240, // the pop-vanish itself — render reads this too
-  exitSettleMs: 90, // buffer after the pop before a replacement mounts
-  replaceEnterMs: 200, // let the replacement's spring-in read
-  breathMs: 300, // micro-pause in typing while a fix lands
+  holdBeforeStrikeMs: 158, // beat between fix firing and the line drawing
+  strikeDrawMs: 262, // the cross-out drawing itself
+  strikeStaggerMs: 79, // per-word offset when a group is struck
+  strikeLingerMs: 542, // struck word sits READABLE before the pop
+  exitPopMs: 211, // the pop-vanish itself — render reads this too
+  exitSettleMs: 79, // buffer after the pop before a replacement mounts
+  replaceEnterMs: 175, // let the replacement's spring-in read
+  breathMs: 262, // micro-pause in typing while a fix lands
   // line rhythm
-  initialDelayMs: 500,
-  lineFadeInDelayMs: 220,
-  lineEndHoldMs: 1600, // sit with the clean sentence
-  betweenLinesMs: 450,
-  lineEndCorrectionGapMs: 480, // spacing when several fixes fire at line end
+  initialDelayMs: 438,
+  lineFadeInDelayMs: 193,
+  lineEndHoldMs: 1400, // sit with the clean sentence
+  betweenLinesMs: 395,
+  lineEndCorrectionGapMs: 420, // spacing when several fixes fire at line end
   // pill waveform drive
   energy: { typing: 0.85, breath: 0.18 },
 } as const;
@@ -59,12 +61,15 @@ export type WordState = {
     updates never touch a layout-animated element. */
 export type ActiveWord = { id: string; text: string };
 
-/* ── The three spoken lines. General first; the coding angle plays last.
-   Kept short so the single-line demo can render large at every viewport —
-   the widest transient (~42 chars) drives the scale-to-fit. Every clean
-   result is fully-spelled prose (Verby's promise is polished text). ── */
+/* ── The spoken lines. Each is a full sentence that wraps to ~2 centered
+   lines, and each shows a DIFFERENT way real speech comes out messy — filler
+   words, a stutter/duplicate, a mis-heard word, a mid-sentence self-correction,
+   casual speech tidied to writing — so the reel shows off the range of what
+   Verby actually cleans up, not one trick repeated. General messages first;
+   the coding angle sits mid-reel. Every clean result is fully-spelled prose
+   (Verby's promise is polished text). ── */
 const LINES: TokenSpec[][] = [
-  // 1 · a message — a filler + a duplicate word
+  // 1 · a message — a filler + a stuttered duplicate
   [
     { text: "Hey," },
     { text: "can" },
@@ -74,19 +79,32 @@ const LINES: TokenSpec[][] = [
     { text: "me" },
     { text: "the" },
     { text: "the", fix: "remove" },
-    { text: "notes?" },
+    { text: "notes" },
+    { text: "from" },
+    { text: "the" },
+    { text: "meeting" },
+    { text: "when" },
+    { text: "you" },
+    { text: "get" },
+    { text: "a" },
+    { text: "chance?" },
   ],
   // 2 · a note — a mis-transcription ("oatmeal" → "oat milk") + a filler
   [
     { text: "Note" },
     { text: "to" },
     { text: "self:" },
-    { text: "buy" },
+    { text: "pick" },
+    { text: "up" },
     { text: "oatmeal", fix: { replaceWith: "oat milk" } },
     { text: "and" },
     { text: "uh", fix: "remove" },
     { text: "call" },
-    { text: "mom." },
+    { text: "mom" },
+    { text: "before" },
+    { text: "she" },
+    { text: "heads" },
+    { text: "out." },
   ],
   // 3 · a prompt to a coding agent — group removal with recase + replacement
   [
@@ -95,9 +113,72 @@ const LINES: TokenSpec[][] = [
     { text: "um", fix: "remove", recaseNext: "Can" },
     { text: "can" },
     { text: "you" },
+    { text: "refactor" },
+    { text: "this" },
+    { text: "loop" },
+    { text: "to" },
     { text: "use" },
     { text: "a sink await", fix: { replaceWith: "async/await" } },
-    { text: "here?" },
+    { text: "instead" },
+    { text: "of" },
+    { text: "the" },
+    { text: "callbacks?" },
+  ],
+  // 4 · a plan — a false start ("So uh") + a spoken self-correction, where
+  //     Verby keeps only the corrected day ("Tuesday, no, Wednesday")
+  [
+    { text: "So", fix: "remove" },
+    { text: "uh", fix: "remove", recaseNext: "Let's" },
+    { text: "let's" },
+    { text: "meet" },
+    { text: "on" },
+    { text: "Tuesday,", fix: "remove" },
+    { text: "no,", fix: "remove" },
+    { text: "Wednesday" },
+    { text: "at" },
+    { text: "the" },
+    { text: "coffee" },
+    { text: "shop" },
+    { text: "across" },
+    { text: "from" },
+    { text: "the" },
+    { text: "office." },
+  ],
+  // 5 · casual speech tidied — a leading filler, a "gonna" → "going to", a
+  //     mid-sentence filler
+  [
+    { text: "honestly", fix: "remove", recaseNext: "I" },
+    { text: "I" },
+    { text: "think" },
+    { text: "the" },
+    { text: "team" },
+    { text: "is" },
+    { text: "gonna", fix: { replaceWith: "going to" } },
+    { text: "love" },
+    { text: "the" },
+    { text: "new" },
+    { text: "feature" },
+    { text: "we" },
+    { text: "um", fix: "remove" },
+    { text: "just" },
+    { text: "shipped." },
+  ],
+  // 6 · a task — a stuttered duplicate + a filler
+  [
+    { text: "Remind" },
+    { text: "me" },
+    { text: "to" },
+    { text: "review" },
+    { text: "the" },
+    { text: "the", fix: "remove" },
+    { text: "pull" },
+    { text: "request" },
+    { text: "and" },
+    { text: "uh", fix: "remove" },
+    { text: "leave" },
+    { text: "feedback" },
+    { text: "before" },
+    { text: "standup." },
   ],
 ];
 

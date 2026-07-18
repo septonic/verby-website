@@ -90,13 +90,15 @@ function Tail({ text, solid }: { text: string; solid: boolean }) {
   );
 }
 
-/* One non-wrapping line, left-aligned. Typing grows rightward from a fixed
-   left edge inside the centered .demo-fit box; the font-size scales with the
-   box width (cqw, clamped) so the widest line always fits on ONE line at every
-   viewport. Single line ⇒ words only ever slide sideways during a correction,
-   never across a wrap boundary — so they can never paint over each other. */
+/* A centered, wrapping block: rows stack and each row centers on its own,
+   so once a row has wrapped it stays put — only the last (still-typing) row
+   re-centers as characters land. Each word keeps `whitespace-nowrap` (it can
+   never split mid-word), and corrections still just slide siblings within the
+   flow, so the cross-out choreography reads the same. Font-size scales with
+   the .demo-fit box width (cqw, clamped) so the block wraps to ~2 lines at
+   every viewport. */
 const TEXT_CLASSES =
-  "flex flex-nowrap items-baseline justify-start gap-x-[0.32em] whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-[#3f434e]";
+  "flex flex-wrap items-baseline justify-center gap-x-[0.32em] gap-y-[0.1em] font-mono text-[clamp(15px,4.8cqw,24px)] font-bold leading-relaxed text-[#3f434e]";
 
 export function HeroDemo() {
   const { words, activeWord, speaking, lineKey, reduced, energyTargetRef } =
@@ -106,25 +108,32 @@ export function HeroDemo() {
     // Static fallback: the clean sentence, the pill at rest. Plain text (not
     // gap-spaced spans) so screen readers get real word boundaries.
     return (
-      <div className="flex flex-col items-center">
-        <div className="demo-fit text-left">
-          <p className="whitespace-nowrap font-mono text-[clamp(14px,3.7cqw,32px)] font-bold leading-relaxed text-[#3f434e]">
+      <div className="flex flex-1 flex-col items-center">
+        <div className="flex-[0.5]" aria-hidden />
+        <div className="demo-fit text-center">
+          <p className="font-mono text-[clamp(15px,4.8cqw,24px)] font-bold leading-relaxed text-[#3f434e]">
             {REDUCED_FALLBACK_TEXT}
           </p>
         </div>
-        <div className="mt-[clamp(1.5rem,4vh,3rem)]">
-          <Pill />
-        </div>
+        <div className="flex-[0.42]" aria-hidden />
+        <Pill />
+        <div className="flex-[0.08]" aria-hidden />
       </div>
     );
   }
 
+  /* The stage fills the lower hero: the typed demo sits ~50% of the way down
+     (50% of the free space above it), then a 42% gap, the pill, and an 8%
+     trailing spacer that lifts the pill just off the floor — still
+     bottom-anchored. Ratios sum to 1 so the demo stays at 50% even as it grows
+     taller while wrapping. */
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-1 flex-col items-center">
       <p className="sr-only">
         Speak with filler words and stumbles — Verby types the clean sentence.
       </p>
-      <div aria-hidden="true" className="demo-fit text-left">
+      <div className="flex-[0.5]" aria-hidden />
+      <div aria-hidden="true" className="demo-fit text-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={lineKey}
@@ -145,13 +154,16 @@ export function HeroDemo() {
           </motion.div>
         </AnimatePresence>
       </div>
-      {/* The pill sits beneath the demo — echoing where it really lives on a
-          desktop: bottom-center of the screen, just above the Dock
-          (app: src/main/notch-window.ts), under whatever you're writing. It
-          now drops into the position the download button used to occupy. */}
-      <div className="mt-[clamp(1.5rem,4vh,3rem)]">
-        <Pill energyTargetRef={energyTargetRef} recording={speaking} />
-      </div>
+
+      {/* The gap below the demo, then the pill lifted just off the floor by a
+          small trailing spacer — it still lives near the bottom (where the
+          app's pill really is: bottom-center, above the Dock —
+          src/main/notch-window.ts). The three flex ratios (0.5 / 0.42 / 0.08)
+          sum to 1, so the demo stays exactly 50% down while the demo→pill gap
+          widens. */}
+      <div className="flex-[0.42]" aria-hidden />
+      <Pill energyTargetRef={energyTargetRef} recording={speaking} />
+      <div className="flex-[0.08]" aria-hidden />
     </div>
   );
 }

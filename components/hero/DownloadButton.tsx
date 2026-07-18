@@ -1,7 +1,14 @@
-/* Primary CTA — the app's own slate-blue brand token (--accent). No hover
-   bounce and no drop shadow (a flat, calm button); a hairline top highlight
-   plus a faint ring give it just enough edge over the sky. Placeholder link
-   until there's a hosted build. */
+/* Primary CTA — the app's own slate-blue brand token (--accent). A flat, calm
+   button (no drop shadow); a hairline top highlight plus a faint ring give it
+   just enough edge over the sky. On hover the letters of the label bounce up
+   and settle in sequence — a wave across the word — via the .dl-word/.dl-letter
+   rule in globals.css (the animation only exists on hover, so it plays once
+   then rests). Placeholder link until there's a hosted build.
+
+   Variants: the default accent capsule lives in the nav; a "white" +
+   shape="rect" combination gives the rounded-rectangle hero button (white
+   ground, ink text) that sits under the subtitle. Both share the same hover
+   wave. */
 
 function AppleLogo({ className }: { className?: string }) {
   // Apple glyph — Font Awesome 6 Free (CC BY 4.0), path unmodified.
@@ -12,18 +19,52 @@ function AppleLogo({ className }: { className?: string }) {
   );
 }
 
-export function DownloadButton({ size = "lg" }: { size?: "sm" | "lg" }) {
+export function DownloadButton({
+  size = "lg",
+  label = "Download",
+  variant = "accent",
+  shape = "capsule",
+}: {
+  size?: "sm" | "lg";
+  label?: string;
+  variant?: "accent" | "white";
+  shape?: "capsule" | "rect";
+}) {
   const sizing =
     size === "sm"
       ? "gap-1.5 px-4 py-2 text-[13px]"
       : "gap-2.5 px-7 py-3.5 text-[15px]";
+
+  const radius = shape === "rect" ? "rounded-xl" : "rounded-full";
+
+  const skin =
+    variant === "white"
+      ? // White ground, ink glyph + letters; a faint slate ring and top
+        // highlight keep it legible over the pale cloud band.
+        "bg-white text-foreground ring-1 ring-slate-900/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/90 focus-visible:outline-accent"
+      : "bg-accent text-white ring-1 ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:bg-accent-hover focus-visible:outline-accent";
+
   return (
     <a
       href="#"
-      className={`inline-flex items-center rounded-full bg-accent font-semibold text-white ring-1 ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${sizing}`}
+      aria-label={label}
+      className={`dl-word group inline-flex items-center font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 ${radius} ${skin} ${sizing}`}
     >
       <AppleLogo className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
-      Download for macOS
+      {/* Each letter is its own inline-block so it can lift on the hover wave.
+          aria-hidden — the anchor's aria-label carries the real word. The
+          per-letter animation-delay staggers the bounce into a wave. */}
+      <span aria-hidden="true">
+        {label.split("").map((ch, i) => (
+          <span
+            key={i}
+            className="dl-letter"
+            style={{ animationDelay: `${i * 42}ms` }}
+          >
+            {ch === " " ? "\u00A0" : ch}
+          </span>
+        ))}
+      </span>
     </a>
   );
 }

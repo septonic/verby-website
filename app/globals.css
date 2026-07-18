@@ -28,6 +28,23 @@ html {
   color-scheme: light;
 }
 
+/* Hide the scrollbar everywhere — the page still scrolls (wheel, trackpad,
+   keys, scroll-snap all work), the bar is just never painted. Firefox +
+   legacy Edge use scrollbar-width; WebKit/Blink (Chrome, Safari) need the
+   ::-webkit-scrollbar rule. Applied to the whole document and any nested
+   scrollers so no stray bar shows. */
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge/IE */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none; /* Chrome, Safari, Edge */
+}
+
 body {
   background:
     radial-gradient(72% 58% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
@@ -49,7 +66,7 @@ body {
   /* Scales with the viewport so clean white always begins in the lower area
      where the demo + pill sit — on short screens the sky shrinks, on tall
      screens it grows, keeping the demo off the clouds at every height. */
-  height: clamp(280px, 46vh, 540px);
+  height: clamp(340px, 56vh, 660px);
   z-index: 0;
   pointer-events: none;
   background:
@@ -59,14 +76,44 @@ body {
   mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
 }
 
-/* The typed-demo fit box. The demo is ONE non-wrapping line whose font-size
-   scales with this box's width (cqw), so words only ever slide sideways —
-   a wrap boundary can never be crossed, which is what made corrections
-   paint over each other. container-type makes cqw resolve against this box. */
+/* The typed-demo fit box. Deliberately narrow so every sentence wraps to ~2
+   centered lines (stacked), and the demo reads as a centered block rather than
+   a short fragment. The font-size scales with this box's width (cqw), and
+   container-type makes cqw resolve against this box. */
 .demo-fit {
   container-type: inline-size;
-  width: min(94vw, 1040px);
+  width: min(92vw, 36rem);
   margin-inline: auto;
+}
+
+/* Download CTA hover wave — each letter of "Download" lifts and settles in
+   sequence. The stagger comes from a per-letter animation-delay set inline;
+   the animation only exists while the button is hovered, so the wave travels
+   across the word exactly once and then everything rests (start = end =
+   translateY(0), no snap). */
+.dl-letter {
+  display: inline-block;
+  will-change: transform;
+}
+@keyframes dl-letter-wave {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-0.5em);
+  }
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+}
+.dl-word:hover .dl-letter {
+  animation: dl-letter-wave 0.52s ease-in-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-word:hover .dl-letter {
+    animation: none;
+  }
 }
 
 ::selection {

@@ -30,11 +30,13 @@
 }
 
 /* The star: a deep navy/ink panel (app palette). White text pops; the
-   dark-vs-light contrast against the slow card is the whole point. */
+   dark-vs-light contrast against the slow card is the whole point. Shadow kept
+   in the page's soft cool-tint language (same hue as the slow card, low alpha)
+   so the dark panel doesn't pool a near-black band under itself at the seam. */
 .cardFast {
   background: linear-gradient(135deg, #16233b 0%, #1b2742 55%, #0f1d33 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 18px 48px rgba(12, 24, 48, 0.28);
+  box-shadow: 0 12px 34px rgba(20, 40, 80, 0.08);
 }
 
 /* Reference-style two-tier label, centered near the top. */

@@ -14,10 +14,10 @@ export function SpeedProof() {
   return (
     /* Height-aware like the hero: title block up top, then the two lanes grow
        to fill the rest so there's no dead gap above/below them. */
-    <section className="snap-start relative flex min-h-[100svh] flex-col overflow-hidden px-6 pb-[clamp(1.5rem,4vh,3rem)] pt-[clamp(2rem,7vh,5rem)] text-center">
+    <section className="snap-start relative flex min-h-[100svh] flex-col overflow-hidden px-6 pb-[clamp(1.5rem,4vh,3rem)] pt-[clamp(5rem,9vh,7rem)] text-center">
       {/* Title: giant 5× (the ratio) + the insight line. The lanes below own
           the raw 40/200 figures — each surface says something distinct. */}
-      <div>
+      <div className="relative z-10">
         <span
           aria-hidden="true"
           className="mx-auto block font-serif font-normal leading-[0.9] text-transparent [text-shadow:0_2px_20px_rgba(60,90,160,0.12)] text-[clamp(4.5rem,16vh,9.5rem)]"
@@ -42,7 +42,7 @@ export function SpeedProof() {
       {/* Two lanes, asymmetric, filling the remaining height (no dead gap).
           Slow lane narrow (few crawling words); wide fast lane is the show.
           Stacks to one column on narrow screens. */}
-      <div className="mx-auto mt-[clamp(1.75rem,5vh,3.5rem)] grid w-[min(94vw,1240px)] flex-1 grid-cols-1 items-stretch gap-[clamp(0.75rem,1.5vw,1.5rem)] [max-height:26rem] md:[grid-template-columns:minmax(15rem,18rem)_1fr]">
+      <div className="relative z-10 mx-auto mt-[clamp(1.75rem,5vh,3.5rem)] grid w-[min(94vw,1240px)] flex-1 grid-cols-1 items-stretch gap-[clamp(0.75rem,1.5vw,1.5rem)] [max-height:26rem] md:[grid-template-columns:minmax(15rem,18rem)_1fr]">
         <SpeedLane
           variant="slow"
           eyebrow="Typing"

@@ -1,0 +1,250 @@
+/* Persistent nav pill — the two-state morph.
+
+   ALL the state-varying, transition-heavy styling lives here (a co-located CSS
+   Module), never in globals.css: modules hot-reload cleanly and this sidesteps
+   the Turbopack stale-CSS-merge bug that forces a full dev-server restart on any
+   globals.css edit.
+
+   Two states on one element:
+   - default (.pill)          = EXPANDED, over the hero sky: wide, translucent
+                                white glass, white logo + white links.
+   - .pill.compact            = scrolled past the hero, over the light sections:
+                                narrower + zones clustered, frosted-WHITE glass,
+                                charcoal logo + ink links.
+
+   The whole morph flips on one class (.compact), eased in the app's motion
+   language (cubic-bezier(0.32,0.72,0.28,1)), so width, gaps, glass and colours
+   cross-fade together. */
+
+.pill {
+  /* EXPANDED look (matches the pre-persistent nav over the sky). */
+  max-width: 54rem;
+  gap: 1.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 30px rgba(20, 40, 80, 0.14);
+  backdrop-filter: blur(12px);
+  transition:
+    max-width 0.3s cubic-bezier(0.32, 0.72, 0.28, 1),
+    gap 0.3s cubic-bezier(0.32, 0.72, 0.28, 1),
+    padding 0.3s cubic-bezier(0.32, 0.72, 0.28, 1),
+    background-color 0.3s cubic-bezier(0.32, 0.72, 0.28, 1),
+    border-color 0.3s cubic-bezier(0.32, 0.72, 0.28, 1),
+    box-shadow 0.3s cubic-bezier(0.32, 0.72, 0.28, 1);
+}
+/* right side sits tighter to the edge so the CTA hugs the pill wall */
+@media (min-width: 640px) {
+  .pill {
+    padding-left: 1.5rem;
+    padding-right: 0.75rem;
+  }
+}
+
+/* COMPACT: narrower + zones drawn together, frosted white glass. */
+.compact {
+  max-width: 34rem;
+  gap: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 30px rgba(20, 40, 80, 0.12);
+}
+
+/* ── Link row — gap tightens on compaction ─────────────────────────────── */
+.links {
+  gap: 2.25rem; /* gap-9 */
+  transition: gap 0.3s cubic-bezier(0.32, 0.72, 0.28, 1);
+}
+.compact .links {
+  gap: 1.5rem; /* gap-6 */
+}
+
+/* ── Link + caret colour — white over the sky, ink over the light ──────── */
+.link {
+  color: rgba(255, 255, 255, 0.85);
+  transition: color 0.3s cubic-bezier(0.32, 0.72, 0.28, 1);
+}
+.link:hover {
+  color: #ffffff;
+}
+.compact .link {
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+}
+.compact .link:hover {
+  color: var(--foreground);
+}
+/* the chevron inherits the link colour, just a touch fainter; flips up while
+   its menu is open. HOVER ONLY — see the note on .panel below. */
+.caret {
+  color: currentColor;
+  opacity: 0.62;
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0.28, 1);
+}
+.dropdown:hover .caret {
+  transform: rotate(180deg);
+}
+
+/* ── Logo cross-fade — both lockups stacked, opacity swaps by state ─────── */
+.logoBox {
+  position: relative;
+  width: 102px;
+  height: 28px;
+  flex: none;
+}
+.logoImg {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.3s cubic-bezier(0.32, 0.72, 0.28, 1);
+}
+.logoWhite {
+  opacity: 1;
+}
+.logoDark {
+  opacity: 0;
+}
+.compact .logoWhite {
+  opacity: 0;
+}
+.compact .logoDark {
+  opacity: 1;
+}
+
+/* ── Hover menus (Features / Help) ─────────────────────────────────────────
+   A white card that floats up under the trigger on hover/focus and collapses
+   when the pointer leaves the whole group. Pure CSS, no timers: the .dropdown
+   wrapper spans trigger AND panel so moving down into the card keeps it open;
+   the panel's transparent top padding bridges the gap to the pill. The card is
+   always white — it reads on the sky (expanded) and the light sections
+   (compact) alike, matching the reference. */
+.dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The panel wrapper — positioned under the trigger; its top padding is the
+   invisible hover-bridge across the gap. The whole window drops DOWN out of the
+   pill on open and retracts UP on close (transform-origin top); visibility is
+   held on until the fade-out finishes so the card stays clickable while open.
+
+   Open state is HOVER ONLY — deliberately NOT :focus-within. Clicking a trigger
+   focuses it, and :focus-within would then pin the menu open after the pointer
+   left (until you clicked away). Hover alone means it always closes the instant
+   you stop hovering, click or no click. */
+.panel {
+  position: absolute;
+  top: 100%;
+  left: -0.75rem;
+  padding-top: 0.7rem;
+  min-width: 17rem;
+  transform-origin: top center;
+  opacity: 0;
+  transform: translateY(-9px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.24s cubic-bezier(0.32, 0.72, 0.28, 1),
+    transform 0.28s cubic-bezier(0.32, 0.72, 0.28, 1),
+    visibility 0s linear 0.28s;
+}
+.dropdown:hover .panel {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* The white card. */
+.card {
+  padding: 0.5rem;
+  border-radius: 1.1rem;
+  background: #ffffff;
+  border: 1px solid rgba(20, 30, 60, 0.06);
+  box-shadow:
+    0 18px 44px rgba(20, 40, 80, 0.16),
+    0 3px 10px rgba(20, 40, 80, 0.08);
+}
+
+/* Each item SPAWNS DOWN on open — it starts tucked up under the pill and drops
+   into place with a little overshoot bounce, staggered top-to-bottom (delay
+   grows with --i) so the rows cascade rather than appear all at once. On close
+   they retract straight back UP (base rule: quick, smooth, no bounce, no delay).
+   The row-hover background stays instant. */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.8rem;
+  color: var(--foreground);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.2s cubic-bezier(0.32, 0.72, 0.28, 1),
+    transform 0.2s cubic-bezier(0.32, 0.72, 0.28, 1),
+    background-color 0.18s ease;
+}
+.dropdown:hover .item {
+  opacity: 1;
+  transform: translateY(0);
+  /* back-out curve (control > 1) = the drop overshoots then settles = bounce */
+  transition:
+    opacity 0.34s cubic-bezier(0.34, 1.4, 0.5, 1),
+    transform 0.46s cubic-bezier(0.34, 1.4, 0.5, 1),
+    background-color 0.18s ease;
+  transition-delay: calc(var(--i) * 72ms), calc(var(--i) * 72ms), 0s;
+}
+.item:hover {
+  background: rgba(20, 40, 80, 0.05);
+}
+
+/* Icon only — no tile. The item's vibrant tint colours a duotone glyph. */
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--tint);
+}
+.icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.itemTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1d222f;
+}
+.itemDesc {
+  font-size: 0.78rem;
+  color: #5c6478;
+  margin-top: 0.05rem;
+}
+
+/* Reduced motion: the state still SWITCHES (legibility, not decoration —
+   white-on-white is unreadable), but instantly, with no morph. Menus appear
+   at once with no float/stagger. */
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .links,
+  .link,
+  .logoImg,
+  .caret,
+  .panel,
+  .item {
+    transition: none;
+  }
+  .item {
+    opacity: 1;
+    transform: none;
+  }
+}

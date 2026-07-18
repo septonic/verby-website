@@ -20,7 +20,7 @@ export const SPEED = {
   // Seconds for one copy to traverse. Decoupled so the gap is unmistakable:
   // slow crawl vs a genuine rip. Both straight lines, same text size.
   slowSec: 64, // the typing crawl (~40 wpm feel over the long passage)
-  fastSec: 3, // the "with Verby" rip — much faster (lower = faster)
+  fastSec: 3.375, // the "with Verby" rip — much faster (lower = faster). 12.5% slower than the prior 3s.
 
   // colour
   colors: STRIKE_COLORS, // coral/violet/amber — 5× TITLE gradient only
